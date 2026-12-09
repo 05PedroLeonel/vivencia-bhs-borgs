@@ -5,7 +5,6 @@ import {
   ChevronRight,
   Clapperboard,
   Copy,
-  ExternalLink,
   Gift,
   LogOut,
   MonitorPlay,
@@ -46,8 +45,6 @@ import { useNav } from "../ui/nav";
 import { linkDaCelula, linkDoTelao, QrCode } from "../ui/qr";
 
 export type Tela = "hub" | "sem" | "amigo" | "voto" | "reuniao" | "roleta" | "equipe";
-
-export const LINK_OSCAR = "https://05pedroleonel.github.io/oscar-da-celula/";
 
 export const NOMES_MODULO: Record<string, string> = {
   inicio: "Início",
@@ -228,6 +225,7 @@ function MenuPessoa({ aberto, aoFechar, irEquipe }: { aberto: boolean; aoFechar:
 function Hub({ ir }: { ir: (t: Tela) => void }) {
   const m = useMotor();
   useVersaoDocs();
+  const [oscar, setOscar] = useState(false);
   const org = useOrganizador();
   const eu = useEu();
   const equipe = useNomeEquipe();
@@ -314,7 +312,7 @@ function Hub({ ir }: { ir: (t: Tela) => void }) {
       id: "oscar",
       titulo: "Dia do Oscar",
       sub: "Indicações, votação e a revelação dos vencedores no telão",
-      status: "Abre o site do Oscar",
+      status: "Em breve",
       icone: <Clapperboard size={26} />,
     },
   ];
@@ -343,9 +341,15 @@ function Hub({ ir }: { ir: (t: Tela) => void }) {
         {cartoes.map((c, i) => (
           <li key={c.id} style={{ animationDelay: `${i * 40}ms` }}>
             {c.id === "oscar" ? (
-              <a className="cartao-opcao" href={LINK_OSCAR} target="_blank" rel="noreferrer" onClick={() => tocar("toque")}>
-                <CartaoConteudo {...c} externo />
-              </a>
+              <button
+                className="cartao-opcao"
+                onClick={() => {
+                  tocar("toque");
+                  setOscar(true);
+                }}
+              >
+                <CartaoConteudo {...c} />
+              </button>
             ) : (
               <button
                 className={`cartao-opcao ${c.destaque ? "destaque" : ""}`}
@@ -360,6 +364,23 @@ function Hub({ ir }: { ir: (t: Tela) => void }) {
           </li>
         ))}
       </ul>
+
+      <Folha aberta={oscar} aoFechar={() => setOscar(false)} titulo="Dia do Oscar">
+        <div className="menu-pessoa">
+          <span className="cartao-opcao-icone">
+            <Clapperboard size={26} />
+          </span>
+          <h2>Dia do Oscar</h2>
+          <p className="dica">
+            Categorias divertidas sobre o time, indicações e votação pelo celular, e a revelação dos vencedores no telão, com
+            tapete vermelho e discurso.
+          </p>
+          <p className="dica">Ainda não está aberto para a equipe: a gente escolhe as categorias junto e monta o nosso.</p>
+          <button className="botao contorno largo" onClick={() => setOscar(false)}>
+            Fechar
+          </button>
+        </div>
+      </Folha>
 
       {org && (
         <button className="botao contorno largo" onClick={() => ir("equipe")}>
@@ -376,14 +397,12 @@ function CartaoConteudo({
   status,
   icone,
   destaque,
-  externo,
 }: {
   titulo: string;
   sub: string;
   status: string;
   icone: ReactNode;
   destaque?: boolean;
-  externo?: boolean;
 }) {
   return (
     <>
@@ -396,7 +415,7 @@ function CartaoConteudo({
           {status}
         </small>
       </span>
-      {externo ? <ExternalLink size={20} /> : <ChevronRight size={22} />}
+      <ChevronRight size={22} />
     </>
   );
 }
