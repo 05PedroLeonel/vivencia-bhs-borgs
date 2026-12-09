@@ -7,6 +7,7 @@ Site da equipe para deixar o dia a dia mais leve e interativo:
 - **Confraternização**: opções de lugar e votação pelo celular, com o resultado no telão.
 - **Reunião interativa**: quem organiza monta as perguntas (escolha uma, várias opções, resposta escrita, nuvem de palavras, nota de 1 a 5 e quiz com tempo e pontos) e conduz ao vivo.
 - **Roleta do almoço**: a roleta gira ao mesmo tempo no celular de todo mundo e para no mesmo lugar.
+- **Dia do Oscar**: o Oscar da equipe, com categorias de trabalho, indicação e votação pelo celular e a revelação no telão. É um site à parte, na pasta `oscar/`, publicado junto em `/oscar/`.
 - **Telão**: a tela do notebook no projetor (link com `&telao=1`). Os celulares acompanham o que está no telão.
 
 ## Como funciona
@@ -25,3 +26,5 @@ npm run dev      # abre em http://127.0.0.1:4321
 npm test         # testes do núcleo (sorteios, votos, quiz…)
 npm run build    # gera a pasta dist/
 ```
+
+O Oscar da equipe tem os mesmos comandos dentro da pasta `oscar/`. Na publicação, a pasta `oscar/dist` vai para `dist/oscar`.
