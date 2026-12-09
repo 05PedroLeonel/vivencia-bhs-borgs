@@ -1,0 +1,32 @@
+{
+  "name": "oscar-bhs-borgs",
+  "private": true,
+  "type": "module",
+  "description": "Oscar da BHS Borgs: cada um coloca a foto, vota ao vivo pelo celular e o telão revela os vencedores.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 4321 --strictPort",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4322 --strictPort",
+    "typecheck": "tsc -b",
+    "test": "node --test tests/nucleo.test.ts",
+    "test:rede": "node tests/rede.integracao.ts",
+    "celula": "node scripts/criar-celula.ts"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource-variable/space-grotesk": "5.3.1",
+    "lucide-react": "1.17.0",
+    "mqtt": "5.15.1",
+    "qrcode-generator": "2.0.4",
+    "react": "19.2.6",
+    "react-dom": "19.2.6"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.15",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "6.0.2",
+    "typescript": "6.0.3",
+    "vite": "8.4.0"
+  }
+}

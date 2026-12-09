@@ -47,8 +47,8 @@ import { linkDaCelula, linkDoTelao, QrCode } from "../ui/qr";
 
 export type Tela = "hub" | "sem" | "amigo" | "voto" | "reuniao" | "roleta" | "equipe";
 
-/** Oscar da equipe: uma sala só da BHS Borgs no site do Oscar (categorias de trabalho). */
-export const LINK_OSCAR = "https://05pedroleonel.github.io/oscar-da-celula/#c=Q7VK1yUYfc9w0BfgOS6axwWOKJZ_o4W3A4i_b2LauMg.DR9rjpbIO2AkrV-R9nANaQ";
+/** Oscar da equipe: site próprio, publicado junto com a Vivência (pasta /oscar/). */
+export const LINK_OSCAR = "./oscar/";
 
 export const NOMES_MODULO: Record<string, string> = {
   inicio: "Início",
