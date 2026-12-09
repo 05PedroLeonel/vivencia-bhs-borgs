@@ -3,7 +3,7 @@
 import { Award, Camera, KeyRound, LoaderCircle, Mic, Sparkles, UserX } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as Acoes from "../lib/acoes";
-import { lugarDe, type Estado, type Resultado } from "../lib/oscar";
+import { lugarDe, votacaoUnica, type Estado, type Resultado } from "../lib/oscar";
 import type { Participante } from "../lib/visao";
 import { momentoDoPasso, nomeLugar, type PassoRevelacao } from "../lib/revelacao";
 import { BotaoCard } from "../ui/botaoCard";
@@ -139,7 +139,7 @@ export function Jogo() {
         <Palco e={e} abrirPerfil={() => setPerfil(true)} />
         {e.fase !== "mural" && (
           <section className="secao-premios">
-            <h2 className="titulo-secao">Prêmios da noite</h2>
+            <h2 className="titulo-secao">Prêmios da equipe</h2>
             <ListaPremios
               eu={eu.id}
               ocultar={e.fase === "revelacao" && !revelado ? e.cat : null}
@@ -173,7 +173,7 @@ function Palco({ e, abrirPerfil }: { e: Estado; abrirPerfil: () => void }) {
   return <Chegada abrirPerfil={abrirPerfil} />;
 }
 
-/** Tapete vermelho: a pessoa se vê como vai aparecer no telão e coloca a foto, se ainda não pôs. */
+/** Passarela: a pessoa se vê como vai aparecer no telão e coloca a foto, se ainda não pôs. */
 function Chegada({ abrirPerfil }: { abrirPerfil: () => void }) {
   const m = useMotor();
   const eu = useEu();
@@ -192,7 +192,7 @@ function Chegada({ abrirPerfil }: { abrirPerfil: () => void }) {
         <strong>{eu.nome}</strong>
       </div>
       {eu.foto ? (
-        <p className="palco-texto">Você já está no tapete. Quando a cerimônia começar, a votação aparece aqui.</p>
+        <p className="palco-texto">Você já está na passarela. Quando a cerimônia começar, a votação aparece aqui.</p>
       ) : (
         <div className="chegada-foto">
           <p className="palco-texto">
@@ -217,7 +217,7 @@ function Chegada({ abrirPerfil }: { abrirPerfil: () => void }) {
       </button>
       {a.mostrarCategorias && cats.length > 0 && (
         <details className="lista-categorias">
-          <summary>Ver as {cats.length} categorias da noite</summary>
+          <summary>Ver as {cats.length} categorias</summary>
           <ol>
             {cats.map((c) => (
               <li key={c.id}>
@@ -240,13 +240,16 @@ function useCategoria(e: Estado) {
 
 function ProximaCategoria({ e }: { e: Estado }) {
   const { cat, posicao, total } = useCategoria(e);
+  const a = useAjustes();
   if (!cat) return <Chegada abrirPerfil={() => {}} />;
-  const proximo =
-    cat.modo === "pessoal"
-      ? "A indicação já vai abrir: você vai escolher até 3 pessoas."
-      : cat.modo === "lider"
-        ? "Os organizadores estão escolhendo os indicados."
-        : "Todo mundo concorre: a votação já vai abrir.";
+  const pessoas = a.escolhas === 1 ? "1 pessoa" : `até ${a.escolhas} pessoas`;
+  const proximo = votacaoUnica(cat, a)
+    ? a.escolhas === 1
+      ? "Todo mundo concorre: a votação já vai abrir."
+      : `Todo mundo concorre: a votação já vai abrir e você vai escolher ${pessoas}.`
+    : cat.modo === "pessoal"
+      ? `A indicação já vai abrir: você vai escolher ${pessoas}.`
+      : "Os organizadores estão escolhendo os indicados.";
   return (
     <section className="palco categoria-celular" key={cat.id}>
       <p className="palco-sobre">
@@ -289,7 +292,7 @@ function Indicados({ e }: { e: Estado }) {
     <section className="palco">
       <p className="palco-sobre">{cat?.titulo}</p>
       {souIndicado && <p className="ganhei-selo">Você foi indicado!</p>}
-      <h1 className="palco-titulo">{visiveis < n ? "Olhe o tapete no telão…" : "Os indicados são"}</h1>
+      <h1 className="palco-titulo">{visiveis < n ? "Olhe a passarela no telão…" : "Os indicados são"}</h1>
       {n ? (
         <ul className="fila-indicados">
           {e.indicados.map((id, i) =>
@@ -527,7 +530,7 @@ function MuralCelular() {
     <section className="palco mural-celular">
       <Award size={30} className="palco-estrela" />
       <h1 className="palco-titulo">Mural dos vencedores</h1>
-      <p className="palco-texto">Obrigado por votar! Quem ganhou pode baixar o card para o story.</p>
+      <p className="palco-texto">Obrigado por votar! Quem ganhou pode baixar o card do prêmio.</p>
       <ListaPremios eu={eu?.id} />
     </section>
   );

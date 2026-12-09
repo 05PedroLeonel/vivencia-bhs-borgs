@@ -12,6 +12,7 @@ import {
   ID_GAB,
   ID_VIVO,
   idImagemCategoria,
+  guardarMaisVotados,
   LIMITES,
   maisVotados,
   maxEscolhas,
@@ -21,6 +22,7 @@ import {
   quantosPodemVotar,
   resultados,
   rodadaAberta,
+  votacaoUnica,
   type Ajustes,
   type Categoria,
   type Estado,
@@ -210,7 +212,14 @@ export function irParaCategoria(m: Motor, catId: string): void {
   definirEstado(m, parado("categoria", catId));
 }
 
-function novaRodada(m: Motor, fase: "indicacao" | "votacao", cat: string, indicados: string[], segundos: number) {
+function novaRodada(
+  m: Motor,
+  fase: "indicacao" | "votacao",
+  cat: string,
+  indicados: string[],
+  segundos: number,
+  escolhas: number,
+) {
   definirEstado(m, {
     fase,
     cat,
@@ -219,13 +228,18 @@ function novaRodada(m: Motor, fase: "indicacao" | "votacao", cat: string, indica
     fim: Date.now() + segundos * 1000,
     seg: segundos,
     por: m.dispositivo,
+    escolhas,
   });
 }
 
 export function abrirIndicacao(m: Motor): void {
   const e = estadoAtual(m);
   if (!e.cat) return;
-  novaRodada(m, "indicacao", e.cat, [], lerAjustes(m.doc(m.t.cont)).segIndicacao);
+  const a = lerAjustes(m.doc(m.t.cont));
+  const cat = categorias(m.doc(m.t.cont)).find((c) => c.id === e.cat);
+  // Com 1 indicado não tem indicação: a votação com todo mundo já decide (sem rodada extra entre empatados).
+  if (votacaoUnica(cat, a)) return abrirVotacao(m);
+  novaRodada(m, "indicacao", e.cat, [], a.segIndicacao, a.escolhas);
 }
 
 /** Votos de todos os membros na rodada (só no aparelho de organizador, que lê as respostas). */
@@ -254,7 +268,7 @@ export function publicarVotantes(m: Motor): void {
 export function encerrarIndicacao(m: Motor): string[] {
   const e = estadoAtual(m);
   if (e.fase !== "indicacao" || !e.rodada || !e.cat) return e.indicados;
-  const c = contagem(m, e.rodada, idsParticipantes(m), 3);
+  const c = contagem(m, e.rodada, idsParticipantes(m), maxEscolhas(e));
   const indicados = maisVotados(c, lerAjustes(m.doc(m.t.cont)).indicados, LIMITES.indicados);
   definirEstado(m, parado("indicados", e.cat, indicados));
   return indicados;
@@ -279,26 +293,25 @@ export function abrirVotacao(m: Motor): void {
   const e = estadoAtual(m);
   if (!e.cat) return;
   const cat = categorias(m.doc(m.t.cont)).find((c) => c.id === e.cat);
-  const indicados = e.indicados.length ? e.indicados : cat?.modo === "todos" ? [...idsParticipantes(m)] : [];
+  const a = lerAjustes(m.doc(m.t.cont));
+  // Votação final entre os indicados: 1 voto. Votação só, com todo mundo: o que os Ajustes mandarem.
+  const unica = !e.indicados.length && votacaoUnica(cat, a);
+  const indicados = e.indicados.length ? e.indicados : unica ? [...idsParticipantes(m)] : [];
   if (!indicados.length) return;
-  novaRodada(m, "votacao", e.cat, indicados, lerAjustes(m.doc(m.t.cont)).segVotacao);
+  novaRodada(m, "votacao", e.cat, indicados, a.segVotacao, unica ? a.escolhas : 1);
 }
 
 /** Fecha a votação e guarda o resultado só para os organizadores (o telão mostra quando revelar). */
 export function encerrarVotacao(m: Motor): Resultado | null {
   const e = estadoAtual(m);
   if (e.fase !== "votacao" || !e.rodada || !e.cat) return null;
-  const c = contagem(m, e.rodada, new Set(e.indicados), 1);
+  const c = contagem(m, e.rodada, new Set(e.indicados), maxEscolhas(e));
   const { vencedores } = apurar(c, e.indicados);
   const nomes = nomesParticipantes(m);
-  // "Todo mundo concorre": guarda só os mais votados (o telão mostra no máximo 8 barras).
-  let guardados = e.indicados;
-  if (guardados.length > LIMITES.indicados) {
-    const comVoto = e.indicados
-      .filter((id) => (c.votos.get(id) ?? 0) > 0)
-      .sort((a, b) => (c.votos.get(b) ?? 0) - (c.votos.get(a) ?? 0));
-    guardados = [...new Set([...vencedores, ...comVoto])].slice(0, Math.max(LIMITES.indicados, vencedores.length));
-  }
+  // Votação com todo mundo: guarda só os mais votados (o telão mostra no máximo 8 barras), sem desempate:
+  // grupos de empatados entram inteiros ou ficam de fora inteiros.
+  const guardados =
+    e.indicados.length > LIMITES.indicados ? guardarMaisVotados(c, vencedores, LIMITES.indicados) : e.indicados;
   const r: Resultado = {
     cat: e.cat,
     vencedores,

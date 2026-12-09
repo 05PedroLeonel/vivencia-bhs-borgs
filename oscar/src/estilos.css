@@ -605,7 +605,7 @@ input[type="search"]::-webkit-search-cancel-button {
   max-width: 30ch;
 }
 
-/* ------------------------------------------------------------------ retrato (moldura de arco) */
+/* ------------------------------------------------------------------ retrato (moldura de crachá) */
 
 .retrato {
   --tam: 96px;
@@ -615,13 +615,12 @@ input[type="search"]::-webkit-search-cancel-button {
   flex: none;
   width: var(--tam);
   height: calc(var(--tam) * 1.25);
-  border-radius: calc(var(--tam) / 2) calc(var(--tam) / 2) calc(var(--tam) * 0.1) calc(var(--tam) * 0.1);
+  border-radius: calc(var(--tam) * 0.2);
   overflow: hidden;
   background: var(--cor);
   box-shadow:
-    0 0 0 1.5px rgba(255, 255, 255, 0.9),
-    0 0 0 calc(var(--tam) * 0.05) var(--marinho),
-    0 0 0 calc(var(--tam) * 0.05 + 1px) rgba(255, 255, 255, 0.32);
+    0 0 0 1.5px rgba(255, 255, 255, 0.16),
+    0 calc(var(--tam) * 0.06) calc(var(--tam) * 0.18) rgba(0, 0, 0, 0.45);
   transition:
     box-shadow 0.2s,
     transform 0.2s,
@@ -640,8 +639,8 @@ input[type="search"]::-webkit-search-cancel-button {
 }
 .retrato.selecionado {
   box-shadow:
-    0 0 0 3px var(--branco),
-    0 0 0 calc(var(--tam) * 0.06 + 3px) rgba(255, 255, 255, 0.22);
+    0 0 0 3px var(--verde),
+    0 0 0 calc(var(--tam) * 0.06 + 3px) rgba(28, 231, 102, 0.22);
   transform: translateY(-2px);
 }
 .retrato.apagado {
@@ -1570,8 +1569,8 @@ input[type="search"]::-webkit-search-cancel-button {
   color: var(--gelo);
 }
 .porcentagens li.lugar-1 .pct-lugar {
-  background: var(--branco);
-  border-color: var(--branco);
+  background: var(--verde);
+  border-color: var(--verde);
   color: var(--marinho);
 }
 .porcentagens li.lugar-2 .pct-lugar,
@@ -3099,7 +3098,7 @@ input[type="search"]::-webkit-search-cancel-button {
   top: 34.5%;
   height: calc(var(--u) * 1.3);
   margin-top: calc(var(--u) * -0.65);
-  background: radial-gradient(ellipse at center, rgba(255, 236, 240, 0.95), rgba(255, 170, 185, 0) 70%);
+  background: radial-gradient(ellipse at center, rgba(214, 255, 228, 0.95), rgba(28, 231, 102, 0) 70%);
   pointer-events: none;
   animation: borda-desce 1.3s cubic-bezier(0.3, 0.7, 0.2, 1) both;
 }
@@ -3510,14 +3509,14 @@ input[type="search"]::-webkit-search-cancel-button {
   position: relative;
   display: grid;
 }
-/* moldura de arco do 1º lugar */
+/* moldura verde do 1º lugar */
 .rev-retrato::before {
   content: "";
   position: absolute;
   inset: calc(var(--u) * -1.1);
-  border: calc(var(--u) * 0.16) solid rgba(255, 255, 255, 0.62);
-  border-radius: calc(var(--u) * 9.1) calc(var(--u) * 9.1) calc(var(--u) * 2.7) calc(var(--u) * 2.7);
-  box-shadow: 0 0 calc(var(--u) * 8) rgba(255, 255, 255, 0.2);
+  border: calc(var(--u) * 0.16) solid rgba(28, 231, 102, 0.9);
+  border-radius: calc(var(--u) * 4.2);
+  box-shadow: 0 0 calc(var(--u) * 8) rgba(28, 231, 102, 0.28);
   opacity: 0;
   transition: opacity 0.6s ease;
   pointer-events: none;
@@ -3534,9 +3533,9 @@ input[type="search"]::-webkit-search-cancel-button {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--branco);
+  background: var(--verde);
   color: var(--marinho);
-  /* números pequenos em fonte sem serifa: no Bodoni, o 4 parece um 1 de longe */
+  /* números pequenos em fonte sem serifa: de longe, fica mais fácil de ler */
   font: 700 calc(var(--u) * 2.4) / 1 var(--fonte);
   box-shadow:
     0 0 0 calc(var(--u) * 0.32) var(--marinho),

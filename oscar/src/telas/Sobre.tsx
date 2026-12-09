@@ -10,13 +10,13 @@ export function Sobre({ aberto, aoFechar }: { aberto: boolean; aoFechar: () => v
           <li>Você entra pelo QR Code do telão ou pelo link que o organizador mandou.</li>
           <li>Coloca o seu nome e uma foto. É ela que aparece no telão se você for indicado ou ganhar.</li>
           <li>
-            Os organizadores mostram uma categoria por vez. Dependendo da categoria, primeiro cada um indica até 3 pessoas e
-            os mais indicados vão para a votação final.
+            Os organizadores mostram uma categoria por vez. Dependendo da categoria, a votação já decide ou primeiro o
+            pessoal indica e os mais indicados vão para a votação final.
           </li>
           <li>A votação abre no seu celular por alguns segundos. Dá para trocar o voto até o tempo acabar.</li>
           <li>
-            Quando o organizador libera, o telão abre o envelope e mostra quem ganhou. Quem ganha pode baixar um card para o
-            story.
+            Quando o organizador libera, o telão abre o envelope e mostra quem ganhou. Quem ganha pode baixar o card do
+            prêmio.
           </li>
         </ol>
         <h2>Quem vê o quê</h2>

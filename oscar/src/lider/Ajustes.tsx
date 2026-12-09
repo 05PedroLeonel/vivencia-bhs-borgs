@@ -231,7 +231,7 @@ export function Ajustes({ pedirSaida }: { pedirSaida: () => void }) {
           <MonitorPlay size={18} /> Telão (projetor)
         </h3>
         <p className="dica">
-          Abra este link no computador ligado ao projetor e deixe em tela cheia. O telão mostra o tapete vermelho, as
+          Abra este link no computador ligado ao projetor e deixe em tela cheia. O telão mostra a passarela, as
           categorias, os indicados e a revelação. Não precisa de senha: ele só mostra o que já pode aparecer.
         </p>
         <div className="link-caixa">
@@ -364,7 +364,7 @@ export function Ajustes({ pedirSaida }: { pedirSaida: () => void }) {
           <RotateCcw size={18} /> Começar de novo
         </h3>
         <p className="dica">
-          Apaga todos os resultados e volta o telão para o tapete vermelho. Categorias e participantes continuam. Não dá
+          Apaga todos os resultados e volta o telão para a passarela. Categorias e participantes continuam. Não dá
           para desfazer.
         </p>
         <button className="botao perigo pequeno" onClick={() => setZerar(true)}>
@@ -438,7 +438,7 @@ export function Ajustes({ pedirSaida }: { pedirSaida: () => void }) {
         titulo="Apagar todos os resultados?"
         texto={
           <p>
-            Os vencedores de todas as categorias somem e o telão volta para o tapete vermelho. Não dá para desfazer.
+            Os vencedores de todas as categorias somem e o telão volta para a passarela. Não dá para desfazer.
           </p>
         }
         confirmar="Apagar"
@@ -455,7 +455,7 @@ export function Ajustes({ pedirSaida }: { pedirSaida: () => void }) {
   );
 }
 
-/** Regras da votação: tempos, voto em si mesmo, quantos indicados e se a lista aparece antes. */
+/** Regras da votação: tempos, em quantas pessoas cada um vota, voto em si mesmo, quantos indicados e se a lista aparece antes. */
 function SecaoRegras() {
   const m = useMotor();
   const avisar = useAvisar();
@@ -465,7 +465,7 @@ function SecaoRegras() {
   useEffect(() => setF(a), [assinatura]); // eslint-disable-line react-hooks/exhaustive-deps
   const mudou = JSON.stringify(f) !== assinatura;
   const numero = (
-    k: "segIndicacao" | "segVotacao" | "segDiscurso" | "indicados",
+    k: "segIndicacao" | "segVotacao" | "segDiscurso" | "indicados" | "escolhas",
     rotulo: string,
     min: number,
     max: number,
@@ -494,8 +494,14 @@ function SecaoRegras() {
         {numero("segIndicacao", "Tempo da indicação", 10, 600, "seg")}
         {numero("segVotacao", "Tempo da votação", 10, 600, "seg")}
         {numero("segDiscurso", "Tempo do discurso", 10, 300, "seg")}
+        {numero("escolhas", "Cada um vota em", 1, 3, f.escolhas === 1 ? "pessoa" : "pessoas")}
         {numero("indicados", "Indicados por categoria", 1, 5, f.indicados === 1 ? "pessoa" : "pessoas")}
       </div>
+      <p className="dica">
+        Com 1 indicado por categoria, a votação já decide: quem tiver mais votos ganha. Com 2 ou mais, primeiro o
+        pessoal indica e os mais indicados vão para a votação final, onde cada um vota em 1. Empate não tem
+        desempate: quem empata divide o lugar e, no 1º lugar, todos ganham.
+      </p>
       <label className="check">
         <input
           type="checkbox"
@@ -522,6 +528,7 @@ function SecaoRegras() {
             segVotacao: Math.max(10, Math.min(600, Math.round(f.segVotacao) || 30)),
             segDiscurso: Math.max(10, Math.min(300, Math.round(f.segDiscurso) || 30)),
             indicados: Math.max(1, Math.min(5, Math.round(f.indicados) || 3)),
+            escolhas: Math.max(1, Math.min(3, Math.round(f.escolhas) || 1)),
           });
           avisar({ texto: "Regras salvas.", tipo: "ok" });
         }}

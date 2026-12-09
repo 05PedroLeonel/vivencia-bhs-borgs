@@ -10,7 +10,7 @@ import { useCategorias, useMapaParticipantes, useNomeCelula } from "./contexto";
 export function BotaoCard({
   r,
   id,
-  rotulo = "Baixar card para o story",
+  rotulo = "Baixar o card do prêmio",
   className = "botao contorno pequeno",
 }: {
   r: Resultado;
@@ -33,10 +33,10 @@ export function BotaoCard({
       onClick={() => {
         setGerando(true);
         void gerarCard({
-          categoria: cat?.titulo ?? "Prêmio da noite",
+          categoria: cat?.titulo ?? "Prêmio da equipe",
           nome,
           foto: p?.foto ?? null,
-          cor: p?.cor ?? "#9CC0FF",
+          cor: p?.cor ?? "#1CE766",
           celula,
           quando: r.quando,
           lugar: r.indicados.length > 1 ? lugarDe(r, id) : null,

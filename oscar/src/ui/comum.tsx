@@ -13,16 +13,16 @@ import {
 import { createPortal } from "react-dom";
 import { tocar } from "./efeitos";
 
-/** Cores de quem não tem foto: branco e azuis primeiro (a cara do Oscar da equipe), depois tons para diferenciar. */
+/** Cores de quem não tem foto: só as cores da BHS (verdes, violetas, branco e cinzas). */
 export const CORES_PERSONAGEM = [
   "#1CE766",
   "#F6F6F6",
   "#5057E6",
   "#01BF6F",
   "#8B90F0",
-  "#FFB020",
-  "#FF6B6B",
-  "#3DD9D6",
+  "#A9A9A9",
+  "#0D3A20",
+  "#3A3A3A",
 ];
 
 export function iniciais(nome: string): string {
@@ -42,7 +42,7 @@ export function corTexto(hex: string): string {
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   });
   const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return l > 0.36 ? "#1B1F2A" : "#FFFFFF";
+  return l > 0.36 ? "#0C0C0C" : "#FFFFFF";
 }
 
 export const estilo = (o: Record<string, string | number | undefined>): CSSProperties => o as CSSProperties;

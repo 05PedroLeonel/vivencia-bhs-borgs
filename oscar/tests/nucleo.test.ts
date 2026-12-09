@@ -30,8 +30,10 @@ import {
   classificacao,
   idImagemCategoria,
   lugarDe,
+  guardarMaisVotados,
   maisVotados,
   maxEscolhas,
+  votacaoUnica,
   pendentes,
   percentuais,
   pessoasExtras,
@@ -116,7 +118,7 @@ test("categorias e pessoas inválidas não aparecem; ajustes fora do limite são
     "cat:f": { id: "f", titulo: "Imagem errada", descricao: "", ordem: 40, modo: "lider", img: "x" },
     "pessoa:x-1": { id: "x-1", nome: "Vó Maria", cor: "#fff", criadoEm: 1 },
     "pessoa:p-2": { id: "p-2", nome: "Sem prefixo", cor: "#fff", criadoEm: 1 },
-    ajustes: { segVotacao: 2, segIndicacao: 9999, indicados: 9, votoProprio: "sim" },
+    ajustes: { segVotacao: 2, segIndicacao: 9999, indicados: 9, votoProprio: "sim", escolhas: 7 },
   });
   assert.deepEqual(
     categorias(cont).map((c) => c.id),
@@ -133,6 +135,9 @@ test("categorias e pessoas inválidas não aparecem; ajustes fora do limite são
   assert.equal(a.segIndicacao, 600);
   assert.equal(a.indicados, 5);
   assert.equal(a.votoProprio, false);
+  assert.equal(a.escolhas, 3, "no máximo 3 pessoas por voto");
+  assert.equal(AJUSTES_PADRAO.escolhas, 1, "o padrão é votar em 1 pessoa");
+  assert.equal(ajustes(doc({ ajustes: { escolhas: 0 } })).escolhas, 1);
 });
 
 test("estado ao vivo: valores estranhos voltam ao tapete; número de votantes só da rodada aberta", () => {
@@ -143,8 +148,13 @@ test("estado ao vivo: valores estranhos voltam ao tapete; número de votantes s�
   );
   assert.deepEqual(e.indicados, ["p1", "p2"]);
   assert.equal(rodadaAberta(e), true);
+  assert.equal(e.escolhas, null);
   assert.equal(maxEscolhas(e), 1);
-  assert.equal(maxEscolhas({ ...e, fase: "indicacao" }), 3);
+  assert.equal(maxEscolhas({ ...e, fase: "indicacao" }), 3, "rodada aberta pela versão antiga");
+  const nova = estadoDe(doc({ estado: { fase: "indicacao", cat: "a", indicados: [], rodada: "i1", escolhas: 1, t: 9 } }));
+  assert.equal(maxEscolhas(nova), 1, "a rodada diz em quantas pessoas cada um vota");
+  assert.equal(maxEscolhas({ ...nova, escolhas: 2 }), 2);
+  assert.equal(estadoDe(doc({ estado: { fase: "indicacao", escolhas: 9 } })).escolhas, null, "valor estranho não vale");
   assert.equal(rodadaAberta({ ...e, fase: "apuracao" }), false);
   const vivo = doc({ votantes: { r: "v1", n: 7 } });
   assert.equal(votantesDe(vivo, "v1"), 7);
@@ -171,7 +181,7 @@ test("contagem: cada um vale uma vez, sem nomes repetidos, fora da lista ou acim
   assert.deepEqual(Object.fromEntries(um.votos), { bia: 1, ana: 1 });
 });
 
-test("indicados: os mais indicados, com empate no corte entrando junto (até o limite)", () => {
+test("indicados: os mais indicados, sem desempate: empate no corte entra junto, ninguém empatado fica de fora por ordem", () => {
   const c = (o: Record<string, number>) => ({ votos: new Map(Object.entries(o)), votantes: 9 });
   assert.deepEqual(maisVotados(c({ a: 5, b: 3, c: 3, d: 1 }), 3), ["a", "b", "c"]);
   assert.deepEqual(
@@ -179,9 +189,36 @@ test("indicados: os mais indicados, com empate no corte entrando junto (até o l
     ["a", "b", "c", "d", "e"],
     "empate no 3º lugar entra",
   );
-  assert.equal(maisVotados(c({ a: 1, b: 1, c: 1, d: 1, e: 1, f: 1, g: 1, h: 1 }), 3).length, 6, "limite padrão de 6");
+  assert.equal(maisVotados(c({ a: 1, b: 1, c: 1, d: 1, e: 1, f: 1, g: 1, h: 1 }), 3).length, 8, "cabem 8");
+  const nove = { a: 1, b: 1, c: 1, d: 1, e: 1, f: 1, g: 1, h: 1, i: 1 };
+  assert.deepEqual(
+    maisVotados(c({ z: 3, ...nove }), 3),
+    ["z"],
+    "9 empatados no corte não cabem: o grupo inteiro fica de fora (nenhum entra no lugar de outro)",
+  );
+  assert.equal(maisVotados(c(nove), 3).length, 9, "se não sobrar ninguém, entram todos os empatados");
   assert.deepEqual(maisVotados(c({ a: 2, b: 0 }), 3), ["a"], "quem não teve voto não é indicado");
   assert.deepEqual(maisVotados(c({}), 3), []);
+});
+
+test("votação só com todo mundo: 'Todo mundo concorre' ou 1 indicado nos Ajustes", () => {
+  const cat = (modo: "pessoal" | "lider" | "todos") => ({ id: "a", titulo: "A", descricao: "", ordem: 1, modo });
+  const um = { ...AJUSTES_PADRAO, indicados: 1 };
+  const tres = { ...AJUSTES_PADRAO, indicados: 3 };
+  assert.equal(votacaoUnica(cat("pessoal"), um), true, "1 indicado: sem indicação e sem votação final");
+  assert.equal(votacaoUnica(cat("pessoal"), tres), false);
+  assert.equal(votacaoUnica(cat("todos"), tres), true);
+  assert.equal(votacaoUnica(cat("lider"), um), false);
+  assert.equal(votacaoUnica(undefined, um), false);
+});
+
+test("resultado com muita gente: vencedores sempre; empatados entram ou ficam de fora juntos", () => {
+  const c = (o: Record<string, number>) => ({ votos: new Map(Object.entries(o)), votantes: 9 });
+  const votos = { a: 5, b: 3, c: 3, d: 2, e: 2, f: 2, g: 1, h: 1, i: 1, j: 1 };
+  assert.deepEqual(guardarMaisVotados(c(votos), ["a"]), ["a", "b", "c", "d", "e", "f"], "o grupo de 1 voto (4) não cabe");
+  assert.deepEqual(guardarMaisVotados(c({ a: 2, b: 2, c: 1 }), ["a", "b"]), ["a", "b", "c"]);
+  const dez = Object.fromEntries("abcdefghij".split("").map((x) => [x, 1]));
+  assert.equal(guardarMaisVotados(c(dez), Object.keys(dez)).length, 10, "todos empatados em 1º: todos ficam");
 });
 
 test("apuração: vencedor, empate e ninguém votou", () => {

@@ -5,7 +5,7 @@
 //   (a foto fica em img/<id>) e "ajustes".
 // - vivo/cerimonia (organizadores; toda a sala lê): "estado" (fase, categoria, indicados, rodada, fim) e
 //   "votantes" (quantas pessoas já votaram na rodada aberta: só o número, nunca em quem).
-// - priv/<pid> (o membro; só ele e os organizadores leem): "v:<rodada>" = { ids } (indicação: até 3; voto: 1).
+// - priv/<pid> (o membro; só ele e os organizadores leem): "v:<rodada>" = { ids } (quantos a rodada deixar).
 // - gab/oscar (só organizadores): "p:<categoria>" = resultado apurado que ainda não foi revelado.
 // - placar (organizadores; toda a sala lê): "r:<categoria>" = resultado revelado (telão, mural e cards).
 import { comPrefixo, valor, type Doc } from "./doc.ts";
@@ -26,9 +26,9 @@ export const ROTULOS_MODO: Record<Modo, string> = {
   todos: "Todo mundo concorre",
 };
 export const DICAS_MODO: Record<Modo, string> = {
-  pessoal: "Primeiro cada um indica até 3 nomes; os mais indicados vão para a votação final.",
+  pessoal: "O pessoal escolhe pelo celular. Com mais de 1 indicado nos Ajustes, os mais indicados vão para a votação final.",
   lider: "Os organizadores escolhem os indicados e todo mundo vota.",
-  todos: "Sem indicação: todo mundo concorre e cada um vota em uma pessoa.",
+  todos: "Sem indicação: todo mundo concorre numa votação só.",
 };
 
 export const LIMITES = { titulo: 60, descricao: 160, nome: 32, indicados: 8 };
@@ -97,8 +97,13 @@ export interface Ajustes {
   segIndicacao: number;
   segVotacao: number;
   segDiscurso: number;
-  /** quantos indicados saem da indicação do pessoal (de 1 a 5; quem empata no corte entra junto) */
+  /**
+   * quantos indicados saem da indicação do pessoal (de 1 a 5). Com 1, não tem indicação nem votação final:
+   * uma votação só com todo mundo já decide. Com 2 ou mais, quem empata no corte entra junto.
+   */
   indicados: number;
+  /** em quantas pessoas cada um vota na indicação ou na votação com todo mundo (de 1 a 3; a final é sempre 1) */
+  escolhas: number;
   /** membros veem a lista de categorias antes */
   mostrarCategorias: boolean;
 }
@@ -109,6 +114,7 @@ export const AJUSTES_PADRAO: Ajustes = {
   segVotacao: 30,
   segDiscurso: 30,
   indicados: 3,
+  escolhas: 1,
   mostrarCategorias: false,
 };
 
@@ -123,6 +129,7 @@ export function ajustes(cont: Doc | undefined): Ajustes {
     segVotacao: inteiro(a.segVotacao, 10, 600, AJUSTES_PADRAO.segVotacao),
     segDiscurso: inteiro(a.segDiscurso, 10, 300, AJUSTES_PADRAO.segDiscurso),
     indicados: inteiro(a.indicados, 1, 5, AJUSTES_PADRAO.indicados),
+    escolhas: inteiro(a.escolhas, 1, 3, AJUSTES_PADRAO.escolhas),
     mostrarCategorias:
       typeof a.mostrarCategorias === "boolean" ? a.mostrarCategorias : AJUSTES_PADRAO.mostrarCategorias,
   };
@@ -132,9 +139,9 @@ export function ajustes(cont: Doc | undefined): Ajustes {
 // Estado ao vivo
 
 export type Fase =
-  | "tapete" // tapete vermelho: telão com as fotos e o QR para entrar
+  | "tapete" // passarela: telão com as fotos e o QR para entrar
   | "categoria" // telão mostra a categoria
-  | "indicacao" // cada um indica até 3 nomes
+  | "indicacao" // cada um indica (quantos os Ajustes mandarem)
   | "indicados" // telão mostra os indicados
   | "votacao" // cada um vota em um indicado
   | "apuracao" // votação encerrada; organizador vê o resultado e revela quando quiser
@@ -143,7 +150,7 @@ export type Fase =
   | "mural"; // todos os vencedores
 
 export const ROTULOS_FASE: Record<Fase, string> = {
-  tapete: "Tapete vermelho",
+  tapete: "Passarela",
   categoria: "Apresentando a categoria",
   indicacao: "Indicação aberta",
   indicados: "Indicados na tela",
@@ -178,6 +185,8 @@ export interface Estado {
   seg: number | null;
   /** aparelho que abriu a rodada: ele encerra sozinho quando o tempo acaba */
   por: string | null;
+  /** em quantas pessoas cada um vota na rodada aberta (definido quando ela abre) */
+  escolhas: number | null;
   /** quando o estado mudou (para as animações) */
   t: number;
 }
@@ -190,6 +199,7 @@ export const ESTADO_INICIAL: Estado = {
   fim: null,
   seg: null,
   por: null,
+  escolhas: null,
   t: 0,
 };
 
@@ -206,6 +216,10 @@ export function estadoDe(vivo: Doc | undefined): Estado {
     fim: typeof e.fim === "number" && Number.isFinite(e.fim) ? e.fim : null,
     seg: typeof e.seg === "number" && Number.isFinite(e.seg) && e.seg > 0 ? Math.min(e.seg, 3600) : null,
     por: typeof e.por === "string" ? e.por : null,
+    escolhas:
+      typeof e.escolhas === "number" && Number.isInteger(e.escolhas) && e.escolhas >= 1 && e.escolhas <= 3
+        ? e.escolhas
+        : null,
     t: typeof e.t === "number" ? e.t : 0,
   };
 }
@@ -230,8 +244,15 @@ export function quantosPodemVotar(membros: string[], opcoes: string[], votoPropr
   return membros.filter((pid) => pid !== unica).length;
 }
 
-/** Quantos nomes cada um escolhe na rodada aberta. */
-export const maxEscolhas = (e: Estado) => (e.fase === "indicacao" ? 3 : 1);
+/** Quantos nomes cada um escolhe na rodada aberta (rodada aberta antes desta versão: indicação 3, voto 1). */
+export const maxEscolhas = (e: Estado) => e.escolhas ?? (e.fase === "indicacao" ? 3 : 1);
+
+/**
+ * A categoria é uma votação só, com todo mundo concorrendo: "Todo mundo concorre", ou "O pessoal indica" com
+ * 1 indicado nos Ajustes (aí não tem indicação nem votação final; quem tiver mais votos ganha).
+ */
+export const votacaoUnica = (cat: Categoria | undefined, a: Ajustes) =>
+  cat?.modo === "todos" || (cat?.modo === "pessoal" && a.indicados === 1);
 
 // ---------------------------------------------------------------------------
 // Votos
@@ -266,15 +287,43 @@ export function contar(
   return { votos, votantes };
 }
 
-/** Os mais indicados (empate no corte entra junto, até "limite"). */
-export function maisVotados(c: Contagem, n: number, limite = 6): string[] {
-  const lista = [...c.votos.entries()].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  if (lista.length <= n) return lista.map(([id]) => id);
-  const corte = lista[n - 1][1];
-  return lista
-    .filter(([, v], i) => i < n || v === corte)
-    .slice(0, Math.max(n, limite))
-    .map(([id]) => id);
+/** Grupos de quem recebeu voto, do mais votado para o menos; quem empatou fica no mesmo grupo. */
+function gruposComVoto(c: Contagem): string[][] {
+  const ids = [...c.votos.keys()].filter((id) => (c.votos.get(id) ?? 0) > 0).sort();
+  return gruposPorVotos(ids, (id) => c.votos.get(id) ?? 0);
+}
+
+/**
+ * Os mais indicados, sem desempate: quem empata no corte entra junto. Se o grupo empatado no corte passar do
+ * "limite", ele fica de fora inteiro (ninguém empatado entra no lugar de outro); se não sobrar ninguém, entram todos.
+ */
+export function maisVotados(c: Contagem, n: number, limite = 8): string[] {
+  const escolhidos: string[][] = [];
+  let total = 0;
+  for (const g of gruposComVoto(c)) {
+    if (total >= n) break;
+    escolhidos.push(g);
+    total += g.length;
+  }
+  while (total > limite && escolhidos.length > 1) total -= escolhidos.pop()!.length;
+  return escolhidos.flat();
+}
+
+/**
+ * Quem fica guardado no resultado de uma votação com muita gente (o telão mostra até "limite" barras), sem
+ * desempate: os vencedores sempre; depois, grupos inteiros de empatados, enquanto couberem.
+ */
+export function guardarMaisVotados(c: Contagem, vencedores: string[], limite = 8): string[] {
+  const out = [...vencedores];
+  const ja = new Set(vencedores);
+  for (const g of gruposComVoto(c)) {
+    const novos = g.filter((id) => !ja.has(id));
+    if (!novos.length) continue;
+    if (out.length + novos.length > limite) break;
+    out.push(...novos);
+    for (const id of novos) ja.add(id);
+  }
+  return out;
 }
 
 export function apurar(c: Contagem, indicados: string[]): { vencedores: string[]; empate: boolean } {

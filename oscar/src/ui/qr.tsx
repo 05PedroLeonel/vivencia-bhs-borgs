@@ -31,7 +31,7 @@ export function QrCode({ texto, rotulo = "QR Code do link da sala" }: { texto: s
   return (
     <svg className="qrcode" viewBox={`0 0 ${caminho.n} ${caminho.n}`} role="img" aria-label={rotulo}>
       <rect width={caminho.n} height={caminho.n} fill="#fff" />
-      <path d={caminho.d} fill="#06132e" />
+      <path d={caminho.d} fill="#0c0c0c" />
     </svg>
   );
 }

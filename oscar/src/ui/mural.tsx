@@ -1,5 +1,5 @@
 // Prêmios já entregues: categoria, vencedor(es) com foto e a classificação com as porcentagens.
-// No celular do participante, quem ficou no pódio tem o botão do card para o story.
+// No celular do participante, quem ficou no pódio tem o botão do card do prêmio.
 import { Award } from "lucide-react";
 import type { ReactNode } from "react";
 import { lugarDe, type Resultado } from "../lib/oscar";
@@ -55,7 +55,7 @@ export function ListaPremios({
                     <Retrato p={mapa.get(id)} nome={nomeDe(id, mapa, r)} tamanho={64} />
                     <div>
                       <strong>{nomeDe(id, mapa, r)}</strong>
-                      {(todosCards || (meu && id === eu)) && <BotaoCard r={r} id={id} rotulo="Card para o story" />}
+                      {(todosCards || (meu && id === eu)) && <BotaoCard r={r} id={id} rotulo="Card do prêmio" />}
                     </div>
                   </div>
                 ))}

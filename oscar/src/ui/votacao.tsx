@@ -1,4 +1,4 @@
-// Votação no celular: indicação (até 3 nomes) ou voto final (1 nome). Cada toque já salva; dá para
+// Votação no celular: quantos nomes a rodada deixar (a final é sempre 1). Cada toque já salva; dá para
 // trocar até o organizador fechar a rodada. Usada pelo participante e pelo organizador que também concorre.
 import { Check, LoaderCircle, Search } from "lucide-react";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -120,7 +120,15 @@ export function Votacao({ compacta }: { compacta?: boolean }) {
         {cat?.img ? <ImagemCategoria id={cat.id} className="votacao-imagem" /> : null}
         <div>
           <p className="votacao-etapa">
-            {indicacao ? `Indique até ${max} pessoas` : opcoes.length ? "Vote em uma pessoa" : "Votação aberta"}
+            {indicacao
+              ? max === 1
+                ? "Indique 1 pessoa"
+                : `Indique até ${max} pessoas`
+              : !opcoes.length
+                ? "Votação aberta"
+                : max === 1
+                  ? "Vote em uma pessoa"
+                  : `Vote em até ${max} pessoas`}
           </p>
           {cat && <h2 className="votacao-categoria">{cat.titulo}</h2>}
           {cat?.descricao && !compacta && <p className="votacao-descricao">{cat.descricao}</p>}

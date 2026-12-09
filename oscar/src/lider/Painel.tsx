@@ -81,7 +81,7 @@ export function Painel() {
     window.scrollTo({ top: 0 });
   }, []);
 
-  // Avisa quando alguém chega ao tapete vermelho (só quem acabou de entrar).
+  // Avisa quando alguém chega à passarela (só quem acabou de entrar).
   useEffect(
     () =>
       m.aoEvento((e) => {
@@ -92,7 +92,7 @@ export function Painel() {
         avisados.current.add(e.c.pid);
         tocar("toque");
         vibrar(30);
-        avisar({ texto: `${p.nome} chegou ao tapete vermelho.`, tipo: "ok" });
+        avisar({ texto: `${p.nome} chegou à passarela.`, tipo: "ok" });
       }),
     [m, avisar],
   );

@@ -54,14 +54,12 @@ export function Retrato({
   );
 }
 
-/** Estrela de quatro pontas: a marca do Oscar da equipe. */
+/** Marca do Oscar da equipe: ponto verde da BHS, com um anel de luz em volta. */
 export function Estrela({ tamanho = 18, className = "" }: { tamanho?: number; className?: string }) {
   return (
     <svg className={`estrela ${className}`} width={tamanho} height={tamanho} viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        d="M12 0c.9 6.4 5.6 11.1 12 12-6.4.9-11.1 5.6-12 12-.9-6.4-5.6-11.1-12-12C6.4 11.1 11.1 6.4 12 0Z"
-        fill="currentColor"
-      />
+      <circle cx="12" cy="12" r="11" fill="#1CE766" fillOpacity="0.16" />
+      <circle cx="12" cy="12" r="6.5" fill="#1CE766" />
     </svg>
   );
 }

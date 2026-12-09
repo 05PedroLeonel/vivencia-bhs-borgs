@@ -28,6 +28,7 @@ import {
   quantosPodemVotar,
   rodadaAberta,
   ROTULOS_FASE,
+  votacaoUnica,
   ROTULOS_MODO,
   MODOS,
   type Categoria,
@@ -155,7 +156,7 @@ export function AoVivo({ irPara }: { irPara: (a: Aba) => void }) {
         </details>
         <div className="linha-botoes">
           <button className="botao contorno pequeno" onClick={() => ir("tapete")} disabled={e.fase === "tapete"}>
-            <Users size={16} /> Tapete vermelho
+            <Users size={16} /> Passarela
           </button>
           <button className="botao contorno pequeno" onClick={() => ir("mural")} disabled={e.fase === "mural"}>
             <Award size={16} /> Mural dos vencedores
@@ -265,12 +266,12 @@ function PassoCategoria({ e, cat }: { e: Estado; cat: Categoria }) {
               </button>
             ))}
           </div>
-          {cat.modo === "pessoal" && (
+          {cat.modo === "pessoal" && !votacaoUnica(cat, a) && (
             <button className="botao primario enorme" onClick={() => Acoes.abrirIndicacao(m)}>
               <Timer size={20} /> Abrir indicação ({a.segIndicacao} s)
             </button>
           )}
-          {cat.modo === "todos" && (
+          {votacaoUnica(cat, a) && (
             <button className="botao primario enorme" onClick={() => Acoes.abrirVotacao(m)}>
               <Timer size={20} /> Abrir votação com todo mundo ({a.segVotacao} s)
             </button>
@@ -309,6 +310,8 @@ function PassoCategoria({ e, cat }: { e: Estado; cat: Categoria }) {
   );
 }
 
+const quantasPessoas = (n: number) => (n === 1 ? "1 pessoa" : `até ${n} pessoas`);
+
 function PassoRodada({ e }: { e: Estado }) {
   const m = useMotor();
   const a = useAjustes();
@@ -326,7 +329,11 @@ function PassoRodada({ e }: { e: Estado }) {
   return (
     <section className="cartao passo rodada">
       <p className="passo-rotulo">
-        {indicacao ? `Indicação aberta: cada um escolhe até ${maxEscolhas(e)}` : "Votação aberta"}
+        {indicacao
+          ? `Indicação aberta: cada um escolhe ${quantasPessoas(maxEscolhas(e))}`
+          : maxEscolhas(e) > 1
+            ? `Votação aberta: cada um escolhe ${quantasPessoas(maxEscolhas(e))}`
+            : "Votação aberta"}
       </p>
       <div className="rodada-centro">
         <AnelTempo restante={restante} duracao={duracao} tamanho={128} />
@@ -404,7 +411,7 @@ function PassoIndicados({ e, cat }: { e: Estado; cat: Categoria }) {
         <>
           <p className="passo-rotulo">Indicados no telão</p>
           <p className="dica">
-            O telão faz o desfile no tapete vermelho, um por um (uns {Math.ceil(fimDesfile(e.indicados.length) / 1000)}{" "}
+            O telão faz o desfile na passarela, um por um (uns {Math.ceil(fimDesfile(e.indicados.length) / 1000)}{" "}
             segundos). Abra a votação quando o último aparecer.
           </p>
           <ul className="fila-indicados pequena">

@@ -1,5 +1,5 @@
-// Telão (projetor): só assiste. Mostra o tapete com quem chegou e o QR Code, a categoria (com a imagem),
-// a contagem da indicação e da votação, o desfile dos indicados no tapete vermelho, a revelação com
+// Telão (projetor): só assiste. Mostra a passarela com quem chegou e o QR Code, a categoria (com a imagem),
+// a contagem da indicação e da votação, o desfile dos indicados na passarela, a revelação com
 // envelope, holofote e confete, o discurso e o mural. Quem controla é o celular do organizador (aba Ao vivo).
 import { Expand, LoaderCircle, Mic, Minimize, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -248,7 +248,7 @@ function useAoVivo(chave: string, t: number): boolean {
   return !atrasado;
 }
 
-// --------------------------------------------------------------------------- tapete vermelho
+// --------------------------------------------------------------------------- passarela
 
 function CenaTapete() {
   const m = useMotor();
@@ -296,7 +296,7 @@ function CenaTapete() {
         <Estrela tamanho={34} className="tapete-estrela" />
         <h1 className="tapete-titulo">Oscar da {celula}</h1>
         <p className="tapete-sub">
-          {destaque ? `${destaque.nome} chegou ao tapete` : "Entre pelo celular e coloque a sua foto"}
+          {destaque ? `${destaque.nome} chegou à passarela` : "Entre pelo celular e coloque a sua foto"}
         </p>
       </header>
       <div className="tapete-corpo">
@@ -317,7 +317,7 @@ function CenaTapete() {
           <QrCode texto={link} rotulo="QR Code para entrar no Oscar" />
           <strong>Aponte a câmera</strong>
           <span>
-            {pessoas.length} {pessoas.length === 1 ? "pessoa no tapete" : "pessoas no tapete"}
+            {pessoas.length} {pessoas.length === 1 ? "pessoa na passarela" : "pessoas na passarela"}
           </span>
         </aside>
       </div>
@@ -398,7 +398,11 @@ function CenaRodada({ e, cat, som }: { e: Estado; cat: Categoria; som: boolean }
         <AnelTempo restante={restante} duracao={duracao} tamanho={0} />
         <div className="rodada-info">
           <p className="rodada-chamada">
-            {indicacao ? `Indiquem até ${maxEscolhas(e)} pessoas pelo celular` : "Votem pelo celular"}
+            {maxEscolhas(e) === 1
+              ? indicacao
+                ? "Indiquem 1 pessoa pelo celular"
+                : "Votem pelo celular"
+              : `${indicacao ? "Indiquem" : "Votem em"} até ${maxEscolhas(e)} pessoas pelo celular`}
           </p>
           <p className="rodada-contagem">
             <strong>{votantes}</strong> de {total} já {indicacao ? "indicaram" : "votaram"}
@@ -512,7 +516,7 @@ function CenaIndicados({ e, cat, som }: { e: Estado; cat: Categoria; som: boolea
   );
 }
 
-/** Tapete vermelho em perspectiva, com pedestais e cordas de veludo; desenrola quando a cena começa. */
+/** Passarela em perspectiva (grafite com bordas verdes da BHS), com pedestais e cordas; desenrola quando a cena começa. */
 function Tapete({ animar, apagado }: { animar: boolean; apagado?: boolean }) {
   const pedestais = [
     { x: 39.4, y: 24, h: 2.2, w: 0.36 },
@@ -526,18 +530,18 @@ function Tapete({ animar, apagado }: { animar: boolean; apagado?: boolean }) {
       <svg viewBox="0 0 100 56.25" preserveAspectRatio="none">
         <defs>
           <linearGradient id="tapete-cor" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#24030a" />
-            <stop offset="0.3" stopColor="#5c0818" />
-            <stop offset="1" stopColor="#b3162f" />
+            <stop offset="0" stopColor="#070707" />
+            <stop offset="0.3" stopColor="#121212" />
+            <stop offset="1" stopColor="#262626" />
           </linearGradient>
           <radialGradient id="tapete-brilho" cx="0.5" cy="0.55" r="0.55">
-            <stop offset="0" stopColor="#ffffff" stopOpacity="0.2" />
-            <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+            <stop offset="0" stopColor="#1CE766" stopOpacity="0.16" />
+            <stop offset="1" stopColor="#1CE766" stopOpacity="0" />
           </radialGradient>
           <linearGradient id="tapete-metal" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor="#8a99bb" />
+            <stop offset="0" stopColor="#6f6f6f" />
             <stop offset="0.45" stopColor="#ffffff" />
-            <stop offset="1" stopColor="#9aa9c8" />
+            <stop offset="1" stopColor="#8f8f8f" />
           </linearGradient>
           <radialGradient id="tapete-porta" cx="0.5" cy="1" r="0.6">
             <stop offset="0" stopColor="#ffffff" stopOpacity="0.55" />
@@ -551,8 +555,8 @@ function Tapete({ animar, apagado }: { animar: boolean; apagado?: boolean }) {
         <polygon points="44,19.5 56,19.5 84,56.25 16,56.25" fill="url(#tapete-cor)" />
         <polygon points="44,19.5 56,19.5 84,56.25 16,56.25" fill="url(#tapete-trama)" />
         <polygon points="44,19.5 56,19.5 84,56.25 16,56.25" fill="url(#tapete-brilho)" />
-        <line x1="44.6" y1="19.5" x2="17.4" y2="56.25" stroke="#ffffff" strokeOpacity="0.5" strokeWidth="0.16" />
-        <line x1="55.4" y1="19.5" x2="82.6" y2="56.25" stroke="#ffffff" strokeOpacity="0.5" strokeWidth="0.16" />
+        <line x1="44.6" y1="19.5" x2="17.4" y2="56.25" stroke="#1CE766" strokeOpacity="0.9" strokeWidth="0.22" />
+        <line x1="55.4" y1="19.5" x2="82.6" y2="56.25" stroke="#1CE766" strokeOpacity="0.9" strokeWidth="0.22" />
         {lados.map((lado, l) => (
           <g key={l}>
             {lado.slice(0, -1).map((p, k) => {
@@ -565,7 +569,7 @@ function Tapete({ animar, apagado }: { animar: boolean; apagado?: boolean }) {
                   key={k}
                   d={`M${p.x} ${y1} Q${(p.x + q.x) / 2} ${(y1 + y2) / 2 + sag} ${q.x} ${y2}`}
                   fill="none"
-                  stroke="#4f0814"
+                  stroke="#01BF6F"
                   strokeWidth={(p.w + q.w) * 0.42}
                   strokeLinecap="round"
                 />
@@ -575,7 +579,7 @@ function Tapete({ animar, apagado }: { animar: boolean; apagado?: boolean }) {
               <g key={k}>
                 <rect x={p.x - p.w / 2} y={p.y - p.h} width={p.w} height={p.h} rx={p.w / 3} fill="url(#tapete-metal)" />
                 <circle cx={p.x} cy={p.y - p.h} r={p.w * 0.85} fill="url(#tapete-metal)" />
-                <ellipse cx={p.x} cy={p.y} rx={p.w * 1.6} ry={p.w * 0.45} fill="#c9d3ea" fillOpacity="0.55" />
+                <ellipse cx={p.x} cy={p.y} rx={p.w * 1.6} ry={p.w * 0.45} fill="#d6d6d6" fillOpacity="0.5" />
               </g>
             ))}
           </g>
@@ -586,7 +590,7 @@ function Tapete({ animar, apagado }: { animar: boolean; apagado?: boolean }) {
   );
 }
 
-/** Flashes das câmeras dos dois lados do tapete. */
+/** Flashes das câmeras dos dois lados da passarela. */
 function Flashes({ muitos }: { muitos: boolean }) {
   const lista = useMemo(() => {
     const q = muitos ? 14 : 4;
@@ -1038,7 +1042,7 @@ function CenaMural() {
     <div className="cena cena-mural">
       <header className="cena-cabeca">
         <p className="cena-sobre">Oscar da {celula}</p>
-        <h1 className="cena-titulo">Os vencedores da noite</h1>
+        <h1 className="cena-titulo">Os vencedores do Oscar</h1>
       </header>
       {lista.length === 0 ? (
         <p className="cena-texto">Os vencedores aparecem aqui.</p>

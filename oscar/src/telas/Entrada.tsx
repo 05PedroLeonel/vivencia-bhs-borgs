@@ -244,7 +244,7 @@ function CriarJogador({ recuperar, souLider }: { recuperar: () => void; souLider
         </fieldset>
       )}
       <button className="botao primario largo" disabled={!pronto || carregando}>
-        {carregando ? <LoaderCircle className="girar" size={20} /> : null} Entrar no tapete
+        {carregando ? <LoaderCircle className="girar" size={20} /> : null} Entrar na passarela
       </button>
       <button type="button" className="link" onClick={recuperar}>
         Já entrei em outro celular

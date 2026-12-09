@@ -9,12 +9,14 @@ import * as Acoes from "../src/lib/acoes.ts";
 import { criarGenese } from "../src/lib/celula.ts";
 import { Motor } from "../src/lib/motor.ts";
 import {
+  ajustes,
   categorias,
   classificacao,
   estadoDe,
   ID_GAB,
   ID_VIVO,
   idImagemCategoria,
+  maxEscolhas,
   pendentes,
   resultados,
   semVotos,
@@ -85,11 +87,15 @@ try {
   Acoes.definirImagemCategoria(lider, c1.id, null);
   await esperar("imagem tirada some do telão", () => telao.imagem(idImagemCategoria(c1.id)) === null);
   Acoes.definirImagemCategoria(lider, c1.id, IMG);
+  // O padrão é cada um votar em 1 pessoa; aqui os organizadores deixam indicar até 3.
+  assert.equal(ajustes(lider.doc(lider.t.cont)).escolhas, 1, "padrão: 1 pessoa");
+  Acoes.salvarAjustes(lider, { ...ajustes(lider.doc(lider.t.cont)), escolhas: 3 });
   Acoes.irParaCategoria(lider, c1.id);
   Acoes.abrirIndicacao(lider);
   await esperar("participantes veem a indicação aberta", () =>
     [ana, bia, caio].every((m) => estado(m).fase === "indicacao"),
   );
+  assert.equal(maxEscolhas(estado(ana)), 3, "a rodada diz quantas pessoas cada um indica");
   assert.equal(Acoes.opcoesDeVoto(ana).includes(A), false, "ninguém indica a si mesmo");
   assert.ok(Acoes.votar(ana, [B, Cc, extra]));
   assert.ok(Acoes.votar(bia, [Cc, extra, A, B])); // o quarto nome e o próprio nome são ignorados
@@ -167,9 +173,32 @@ try {
   Acoes.revelar(lider);
   await esperar("mural com três prêmios no telão", () => resultados(telao.doc(telao.t.placar)).size === 3);
 
+  // 1 indicado por categoria: uma votação só, com todo mundo e 1 pessoa cada; sem indicação e sem rodada de desempate.
+  Acoes.salvarAjustes(lider, { ...ajustes(lider.doc(lider.t.cont)), indicados: 1, escolhas: 1 });
+  const c4 = cats[3];
+  assert.equal(c4.modo, "pessoal");
+  Acoes.irParaCategoria(lider, c4.id);
+  Acoes.abrirIndicacao(lider);
+  assert.equal(estado(lider).fase, "votacao", "com 1 indicado a votação já abre");
+  assert.equal(maxEscolhas(estado(lider)), 1);
+  await esperar("votação única nos celulares", () =>
+    [ana, bia, caio].every((m) => estado(m).fase === "votacao" && estado(m).cat === c4.id),
+  );
+  assert.equal(maxEscolhas(estado(ana)), 1, "o celular sabe que é 1 pessoa");
+  assert.ok(Acoes.opcoesDeVoto(ana).includes(Cc), "todo mundo concorre");
+  assert.ok(Acoes.votar(ana, [B, Cc])); // só a primeira escolha fica
+  assert.deepEqual(Acoes.meuVoto(ana), [B]);
+  Acoes.votar(bia, [A]);
+  await esperar("líder recebe 2 votos na votação única", () => Acoes.votantesAgora(lider) === 2);
+  const r4 = Acoes.encerrarVotacao(lider);
+  assert.deepEqual(new Set(r4?.vencedores), new Set([A, B]), "empate: os dois ganham, sem desempate");
+  assert.equal(estado(lider).fase, "apuracao", "sem segunda votação");
+  Acoes.revelar(lider);
+  await esperar("mural com quatro prêmios no telão", () => resultados(telao.doc(telao.t.placar)).size === 4);
+
   // Refazer e começar de novo.
   Acoes.refazerCategoria(lider, c3.id);
-  await esperar("categoria refeita some do mural", () => resultados(ana.doc(ana.t.placar)).size === 2);
+  await esperar("categoria refeita some do mural", () => resultados(ana.doc(ana.t.placar)).size === 3);
   Acoes.zerarResultados(lider);
   await esperar(
     "tudo zerado e telão no tapete",

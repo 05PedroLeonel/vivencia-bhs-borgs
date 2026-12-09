@@ -49,7 +49,7 @@ export const SUGESTOES: Sugestao[] = [
   { titulo: "Esforço do Ano", descricao: "Nunca desiste, mesmo cansado(a)." },
   { titulo: "Prêmio do Público", descricao: "Votação de todo mundo, na hora." },
   { titulo: "Honra ao Mérito", descricao: "Alguém que fez diferença este ano." },
-  { titulo: "Destaque do Ano", descricao: "O grande prêmio da noite." },
+  { titulo: "Destaque do Ano", descricao: "O grande prêmio do ano." },
 ];
 
 /** Categorias que já vêm escolhidas num Oscar novo (quem organiza muda à vontade). */

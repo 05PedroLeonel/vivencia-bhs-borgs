@@ -30,7 +30,7 @@ export function membroDe(pid: string, perfil: Doc | undefined): Participante {
   return {
     id: pid,
     nome: typeof p?.nome === "string" && p.nome.trim() ? p.nome : "Participante",
-    cor: typeof p?.cor === "string" ? p.cor : "#5B8DEF",
+    cor: typeof p?.cor === "string" ? p.cor : "#1CE766",
     foto: fotoValida(valor(perfil, "foto")),
     extra: false,
     criadoEm: typeof p?.criadoEm === "number" ? p.criadoEm : 0,

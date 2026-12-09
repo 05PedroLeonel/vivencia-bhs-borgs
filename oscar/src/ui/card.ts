@@ -1,9 +1,10 @@
-// Card do vencedor para o story (1080 × 1920): foto na moldura de arco, categoria e nome.
+// Card do prêmio (1080 × 1920, cabe no status e nos stories): foto na moldura de crachá, categoria e nome.
 // Desenhado num canvas neste aparelho; nada sai daqui sem a pessoa compartilhar ou baixar.
 
 const MARINHO = "#0c0c0c";
 const MARINHO_2 = "#151515";
 const GELO = "#e6e6e6";
+const VERDE = "#1ce766";
 const SERIF = '"Space Grotesk Variable", "Space Grotesk", system-ui, sans-serif';
 const SANS = '"DM Sans Variable", "DM Sans", system-ui, sans-serif';
 
@@ -50,26 +51,19 @@ function linhas(c: CanvasRenderingContext2D, texto: string, largura: number, max
   return out;
 }
 
-function arco(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, raioBase: number) {
-  const r = w / 2;
+/** Moldura de crachá: retângulo com os cantos arredondados. */
+function cracha(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   c.beginPath();
-  c.moveTo(x, y + r);
-  c.arc(x + r, y + r, r, Math.PI, 0);
-  c.lineTo(x + w, y + h - raioBase);
-  c.quadraticCurveTo(x + w, y + h, x + w - raioBase, y + h);
-  c.lineTo(x + raioBase, y + h);
-  c.quadraticCurveTo(x, y + h, x, y + h - raioBase);
+  c.moveTo(x + r, y);
+  c.lineTo(x + w - r, y);
+  c.quadraticCurveTo(x + w, y, x + w, y + r);
+  c.lineTo(x + w, y + h - r);
+  c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  c.lineTo(x + r, y + h);
+  c.quadraticCurveTo(x, y + h, x, y + h - r);
+  c.lineTo(x, y + r);
+  c.quadraticCurveTo(x, y, x + r, y);
   c.closePath();
-}
-
-function estrela(c: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
-  c.beginPath();
-  c.moveTo(cx, cy - r);
-  c.quadraticCurveTo(cx + r * 0.12, cy - r * 0.12, cx + r, cy);
-  c.quadraticCurveTo(cx + r * 0.12, cy + r * 0.12, cx, cy + r);
-  c.quadraticCurveTo(cx - r * 0.12, cy + r * 0.12, cx - r, cy);
-  c.quadraticCurveTo(cx - r * 0.12, cy - r * 0.12, cx, cy - r);
-  c.fill();
 }
 
 function iniciais(nome: string): string {
@@ -98,7 +92,7 @@ export async function gerarCard(d: DadosCard): Promise<Blob> {
   const c = canvas.getContext("2d");
   if (!c) throw new Error("Sem canvas");
 
-  // Fundo marinho com dois holofotes brancos vindo dos cantos de cima.
+  // Fundo preto com dois holofotes vindo dos cantos de cima e um brilho verde no meio.
   const fundo = c.createLinearGradient(0, 0, 0, H);
   fundo.addColorStop(0, MARINHO);
   fundo.addColorStop(1, MARINHO_2);
@@ -109,7 +103,7 @@ export async function gerarCard(d: DadosCard): Promise<Blob> {
     c.translate(W / 2 + lado * 620, -120);
     c.rotate(lado * -0.42);
     const feixe = c.createLinearGradient(0, 0, 0, 1700);
-    feixe.addColorStop(0, "rgba(255,255,255,0.22)");
+    feixe.addColorStop(0, "rgba(255,255,255,0.16)");
     feixe.addColorStop(1, "rgba(255,255,255,0)");
     c.fillStyle = feixe;
     c.beginPath();
@@ -122,14 +116,17 @@ export async function gerarCard(d: DadosCard): Promise<Blob> {
     c.restore();
   }
   const halo = c.createRadialGradient(W / 2, 1010, 60, W / 2, 1010, 640);
-  halo.addColorStop(0, "rgba(255,255,255,0.16)");
-  halo.addColorStop(1, "rgba(255,255,255,0)");
+  halo.addColorStop(0, "rgba(28,231,102,0.2)");
+  halo.addColorStop(1, "rgba(28,231,102,0)");
   c.fillStyle = halo;
   c.fillRect(0, 300, W, 1400);
 
-  // Topo: estrela e "Oscar da <equipe>".
+  // Topo: ponto verde e "Oscar da <equipe>".
+  c.fillStyle = VERDE;
+  c.beginPath();
+  c.arc(W / 2, 150, 18, 0, Math.PI * 2);
+  c.fill();
   c.fillStyle = "#fff";
-  estrela(c, W / 2, 150, 26);
   c.textAlign = "center";
   c.textBaseline = "alphabetic";
   c.font = `500 44px ${SERIF}`;
@@ -144,13 +141,13 @@ export async function gerarCard(d: DadosCard): Promise<Blob> {
     y += 88;
   }
 
-  // Retrato na moldura de arco.
+  // Retrato na moldura de crachá.
   const fw = 600;
   const fh = 760;
   const fx = (W - fw) / 2;
   const fy = Math.max(y + 20, 610);
   c.save();
-  arco(c, fx, fy, fw, fh, 26);
+  cracha(c, fx, fy, fw, fh, 64);
   c.clip();
   if (d.foto) {
     try {
@@ -173,13 +170,13 @@ export async function gerarCard(d: DadosCard): Promise<Blob> {
     c.textBaseline = "alphabetic";
   }
   c.restore();
-  c.strokeStyle = "#fff";
-  c.lineWidth = 5;
-  arco(c, fx, fy, fw, fh, 26);
+  c.strokeStyle = VERDE;
+  c.lineWidth = 6;
+  cracha(c, fx, fy, fw, fh, 64);
   c.stroke();
   c.lineWidth = 2;
-  c.strokeStyle = "rgba(255,255,255,0.55)";
-  arco(c, fx - 22, fy - 22, fw + 44, fh + 44, 40);
+  c.strokeStyle = "rgba(255,255,255,0.22)";
+  cracha(c, fx - 22, fy - 22, fw + 44, fh + 44, 82);
   c.stroke();
 
   // Medalha do lugar, presa na base da moldura.
@@ -198,7 +195,7 @@ export async function gerarCard(d: DadosCard): Promise<Blob> {
     c.fill();
     c.beginPath();
     c.arc(mx, my, mr, 0, Math.PI * 2);
-    c.fillStyle = "#fff";
+    c.fillStyle = VERDE;
     c.fill();
     c.fillStyle = MARINHO;
     c.textAlign = "center";
