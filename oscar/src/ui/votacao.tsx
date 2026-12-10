@@ -73,7 +73,7 @@ export function Votacao({ compacta }: { compacta?: boolean }) {
   }, [m, chaveEnvio]);
 
   const tocarEm = (id: string) => {
-    if (jaEnviou || tempoAcabou) return;
+    if (jaEnviou) return;
     vibrar(12);
     setConfirmando(false);
     if (max === 1) {
@@ -122,7 +122,8 @@ export function Votacao({ compacta }: { compacta?: boolean }) {
   const marcados = jaEnviou ? enviado : escolha;
   const nomes = (ids: string[]) =>
     (ids.map((id) => mapa.get(id)?.nome).filter(Boolean) as string[]).join(", ") || "—";
-  const travado = jaEnviou || tempoAcabou;
+  // Só trava depois de enviar: o relógio deste aparelho pode estar adiantado; quem fecha a rodada é o organizador.
+  const travado = jaEnviou;
 
   return (
     <section
@@ -202,8 +203,6 @@ export function Votacao({ compacta }: { compacta?: boolean }) {
                     : "Esperando o organizador confirmar que recebeu."}
               </small>
             </>
-          ) : tempoAcabou ? (
-            <span>{escolha.length ? "O tempo acabou antes de você enviar." : "O tempo acabou."}</span>
           ) : confirmando ? (
             <div className="votacao-confirmar">
               <p>
@@ -227,6 +226,7 @@ export function Votacao({ compacta }: { compacta?: boolean }) {
               <button className="botao primario largo" onClick={() => setConfirmando(true)}>
                 <Send size={18} /> {indicacao ? "Enviar indicação" : "Enviar voto"}
               </button>
+              {tempoAcabou && <small>O tempo está acabando: envie agora.</small>}
             </>
           ) : (
             <>
@@ -237,7 +237,9 @@ export function Votacao({ compacta }: { compacta?: boolean }) {
                     : `Toque em até ${max} pessoas para indicar.`
                   : "Toque em quem você quer que ganhe."}
               </span>
-              <small>Depois toque em Enviar e confirme. O voto é secreto.</small>
+              <small>
+                {tempoAcabou ? "O tempo está acabando." : "Depois toque em Enviar e confirme. O voto é secreto."}
+              </small>
             </>
           )}
         </footer>

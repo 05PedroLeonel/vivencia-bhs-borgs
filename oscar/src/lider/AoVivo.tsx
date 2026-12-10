@@ -326,6 +326,17 @@ function PassoRodada({ e }: { e: Estado }) {
     indicacao ? pessoas.map((p) => p.id) : e.indicados,
     a.votoProprio,
   );
+  // Quem ainda não votou (pelo nome), para o organizador saber se falta alguém antes de fechar.
+  const versao = useVersaoDocs();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const jaVotaram = useMemo(() => new Set(Acoes.quemJaVotou(m)), [m, versao, e.rodada]);
+  const opcoesRodada = indicacao ? pessoas.map((p) => p.id) : e.indicados;
+  const faltam = pessoas.filter(
+    (p) =>
+      !p.extra &&
+      !jaVotaram.has(p.id) &&
+      opcoesRodada.some((id) => a.votoProprio || id !== p.id),
+  );
   return (
     <section className="cartao passo rodada">
       <p className="passo-rotulo">
@@ -344,6 +355,18 @@ function PassoRodada({ e }: { e: Estado }) {
           </span>
         </div>
       </div>
+      {faltam.length > 0 && (
+        <p className="faltam-votar">
+          Falta {indicacao ? "indicar" : "votar"}:{" "}
+          <strong>
+            {faltam
+              .slice(0, 12)
+              .map((p) => p.nome)
+              .join(", ")}
+          </strong>
+          {faltam.length > 12 ? ` e mais ${faltam.length - 12}` : ""}
+        </p>
+      )}
       <p className="dica">Fecha sozinho quando o tempo acabar ou quando todo mundo votar.</p>
       <div className="linha-botoes">
         <button

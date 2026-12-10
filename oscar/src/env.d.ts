@@ -10,3 +10,6 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
+
+/** Versão desta publicação (data e hora do build). */
+declare const __VERSAO__: string;

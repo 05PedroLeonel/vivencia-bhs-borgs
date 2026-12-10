@@ -79,6 +79,7 @@ export function Sobre({ aberto, aoFechar }: { aberto: boolean; aoFechar: () => v
         <p className="dica pequena">
           Forma de conectar os celulares inspirada no jogo Dizisso (github.com/viniciusrp64/dizisso).
         </p>
+        <p className="dica pequena">Versão {__VERSAO__}</p>
       </div>
     </Folha>
   );

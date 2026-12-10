@@ -264,16 +264,23 @@ export function votantesAgora(m: Motor): number {
 export function confirmarRecebidos(m: Motor): number {
   const e = estadoAtual(m);
   if (!rodadaAberta(e) || !e.rodada || e.por !== m.dispositivo) return 0;
-  const validos = e.fase === "votacao" ? new Set(e.indicados) : idsParticipantes(m);
-  const privs: Array<[string, Doc | undefined]> = m.perfis().map((p) => [p.pid, m.docsDoMembro(p.pid).priv]);
   const chave = `ok:${e.rodada}`;
   let n = 0;
-  for (const pid of quemVotou(e.rodada, privs, validos, lerAjustes(m.doc(m.t.cont)).votoProprio)) {
+  for (const pid of quemJaVotou(m)) {
     if (valor(m.docsDoMembro(pid).lider, chave) === true) continue;
     m.escrever(m.t.lider(pid), { [chave]: true });
     n++;
   }
   return n;
+}
+
+/** Quem já tem voto válido na rodada aberta (só no aparelho de organizador, que lê os votos). */
+export function quemJaVotou(m: Motor): string[] {
+  const e = estadoAtual(m);
+  if (!rodadaAberta(e) || !e.rodada) return [];
+  const validos = e.fase === "votacao" ? new Set(e.indicados) : idsParticipantes(m);
+  const privs: Array<[string, Doc | undefined]> = m.perfis().map((p) => [p.pid, m.docsDoMembro(p.pid).priv]);
+  return quemVotou(e.rodada, privs, validos, lerAjustes(m.doc(m.t.cont)).votoProprio);
 }
 
 export function publicarVotantes(m: Motor): void {

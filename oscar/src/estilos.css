@@ -4343,3 +4343,37 @@ input[type="search"]::-webkit-search-cancel-button {
     scroll-behavior: auto !important;
   }
 }
+
+/* ------------------------------------------------------------------ versão nova e quem falta votar */
+.aviso-versao {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: calc(100vw - 20px);
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--verde);
+  border-radius: 999px;
+  background: var(--marinho-2);
+  color: var(--branco);
+  font-size: 15px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+}
+.aviso-versao span {
+  white-space: nowrap;
+}
+.faltam-votar {
+  margin: 4px 0 0;
+  color: var(--aco);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.faltam-votar strong {
+  color: var(--branco);
+  font-weight: 600;
+}

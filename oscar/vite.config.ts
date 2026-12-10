@@ -18,10 +18,21 @@ const CSP = [
   "worker-src 'none'",
 ].join("; ");
 
+// Versão desta publicação: vai no código e em versao.json. Página aberta com versão velha mostra "Atualizar".
+const VERSAO = new Date().toISOString().replace(/\D/g, "").slice(0, 14);
+
 export default defineConfig({
   base: "./",
+  define: { __VERSAO__: JSON.stringify(VERSAO) },
   plugins: [
     react(),
+    {
+      name: "oscar-bhs-versao",
+      apply: "build",
+      generateBundle() {
+        this.emitFile({ type: "asset", fileName: "versao.json", source: JSON.stringify({ v: VERSAO }) });
+      },
+    },
     {
       name: "oscar-bhs-csp",
       apply: "build",

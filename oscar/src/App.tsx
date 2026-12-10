@@ -16,6 +16,7 @@ import { Telao } from "./telas/Telao";
 import { ProvedorAvisos } from "./ui/comum";
 import { ProvedorMotor, useMotor, useNomeCelula, useVersao } from "./ui/contexto";
 import { Faixas, Marca } from "./ui/marca";
+import { AvisoVersao } from "./ui/versao";
 
 const TELAO = /[#&]telao=1(&|$)/.test(window.location.hash);
 
@@ -109,7 +110,12 @@ export function App() {
 }
 
 function Raiz() {
-  return TELAO ? <Telao /> : <RaizSala />;
+  return (
+    <>
+      {TELAO ? <Telao /> : <RaizSala />}
+      <AvisoVersao />
+    </>
+  );
 }
 
 function RaizSala() {
