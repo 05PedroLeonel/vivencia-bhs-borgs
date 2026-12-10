@@ -178,9 +178,14 @@ export class Motor {
   // ------------------------------------------------------------------ carregar / persistir
 
   private async carregar() {
-    this.eu = A.ler<Identidade>(`${this.arm}.eu`) ?? null;
+    // A pessoa e o modo desta aba vêm primeiro: outra janela do mesmo navegador pode ter trocado de pessoa,
+    // e recarregar esta página não pode transformá-la na pessoa da outra janela (uma resposta apagaria a outra).
+    const euAba = A.lerAba<Identidade>(`${this.arm}.eu`);
+    this.eu = euAba ?? A.ler<Identidade>(`${this.arm}.eu`) ?? null;
+    if (this.eu && !euAba) A.gravarAba(`${this.arm}.eu`, this.eu);
     this.lider = A.ler<SegredosLider>(`${this.arm}.lider`) ?? null;
-    const modo = A.ler<Papel | null>(`${this.arm}.modo`);
+    const modoAba = A.lerAba<Papel | null>(`${this.arm}.modo`);
+    const modo = modoAba !== undefined ? modoAba : A.ler<Papel | null>(`${this.arm}.modo`);
     if (modo === "lider" && this.lider) this.papel = "lider";
     else if (this.eu) this.papel = "jogador";
     else this.papel = null;
@@ -862,6 +867,7 @@ export class Motor {
     const antes = this.relay ? this.inscricoes() : null;
     this.papel = p;
     A.gravar(`${this.arm}.modo`, p);
+    A.gravarAba(`${this.arm}.modo`, p);
     this.cacheChaves.clear();
     this.avisouRemocao = false;
     for (const [t, b] of this.brutos) {
@@ -886,6 +892,7 @@ export class Motor {
     const eu: Identidade = { pid, sigPriv: sig.priv, sigPub: sig.pub, dhPriv: dh.priv, dhPub: dh.pub, criadoEm: Date.now() };
     this.eu = eu;
     A.gravar(`${this.arm}.eu`, eu);
+    A.gravarAba(`${this.arm}.eu`, eu);
     await this.definirPapel("jogador");
     const perfil: PerfilBase = { nome, cor, sigPub: sig.pub, dhPub: dh.pub, criadoEm: eu.criadoEm };
     this.escrever(this.t.perfil(pid), foto ? { p: perfil, foto } : { p: perfil });
@@ -906,6 +913,7 @@ export class Motor {
       await C.importarDhPriv(eu.dhPriv);
       this.eu = eu;
       A.gravar(`${this.arm}.eu`, eu);
+      A.gravarAba(`${this.arm}.eu`, eu);
       await this.definirPapel("jogador");
       return true;
     } catch {
@@ -919,6 +927,7 @@ export class Motor {
     this.salvarAgora();
     this.eu = null;
     A.apagar(`${this.arm}.eu`);
+    A.apagarAba(`${this.arm}.eu`);
     if (antigo) {
       for (const mapa of [this.docs, this.brutos] as Map<string, unknown>[]) {
         for (const t of [...mapa.keys()]) {
@@ -995,6 +1004,7 @@ export class Motor {
     A.gravar(`${arm}.lider`, segredos);
     A.gravar(`${arm}.cofre`, indice);
     A.gravar(`${arm}.modo`, "lider" satisfies Papel);
+    A.gravarAba(`${arm}.modo`, "lider" satisfies Papel);
   }
 
   async sairDoModoLider(): Promise<void> {

@@ -7,6 +7,7 @@ import {
   Copy,
   ExternalLink,
   Gift,
+  KeyRound,
   LogOut,
   MonitorPlay,
   PartyPopper,
@@ -44,6 +45,7 @@ import { tocar } from "../ui/efeitos";
 import { Marca, StatusConexao } from "../ui/marca";
 import { useNav } from "../ui/nav";
 import { linkDaCelula, linkDoTelao, QrCode } from "../ui/qr";
+import { LoginOrganizador } from "./Entrada";
 
 export type Tela = "hub" | "sem" | "amigo" | "voto" | "reuniao" | "roleta" | "equipe";
 
@@ -63,6 +65,7 @@ export function Shell() {
   const nav = useNav<Tela>("hub");
   const org = useOrganizador();
   const [menu, setMenu] = useState(false);
+  const [login, setLogin] = useState(false);
   const voltar = nav.voltar;
   useSeguirTelao(nav.atual, nav.ir, org);
   useEffect(() => window.scrollTo({ top: 0 }), []);
@@ -97,11 +100,30 @@ export function Shell() {
         </button>
         <div className="topo-direita">
           <StatusConexao compacto />
+          {!org && (
+            <button
+              className="botao contorno pequeno sem-quebra botao-sou-org"
+              onClick={() => setLogin(true)}
+              aria-label="Sou organizador"
+            >
+              <KeyRound size={15} /> <span>Sou organizador</span>
+            </button>
+          )}
           <BotaoQuem aoAbrir={() => setMenu(true)} />
         </div>
       </header>
       <main className="conteudo">{corpo}</main>
-      <MenuPessoa aberto={menu} aoFechar={() => setMenu(false)} irEquipe={() => nav.ir("equipe")} />
+      <MenuPessoa
+        aberto={menu}
+        aoFechar={() => setMenu(false)}
+        irEquipe={() => nav.ir("equipe")}
+        abrirLogin={() => {
+          setMenu(false);
+          setLogin(true);
+        }}
+      />
+      {/* "Sou organizador" em qualquer página: depois da senha, a mesma página mostra os controles de organizar. */}
+      <LoginOrganizador aberto={login} aoFechar={() => setLogin(false)} />
     </div>
   );
 }
@@ -151,7 +173,17 @@ function BotaoQuem({ aoAbrir }: { aoAbrir: () => void }) {
   );
 }
 
-function MenuPessoa({ aberto, aoFechar, irEquipe }: { aberto: boolean; aoFechar: () => void; irEquipe: () => void }) {
+function MenuPessoa({
+  aberto,
+  aoFechar,
+  irEquipe,
+  abrirLogin,
+}: {
+  aberto: boolean;
+  aoFechar: () => void;
+  irEquipe: () => void;
+  abrirLogin: () => void;
+}) {
   const m = useMotor();
   useVersao();
   const org = useOrganizador();
@@ -206,6 +238,9 @@ function MenuPessoa({ aberto, aoFechar, irEquipe }: { aberto: boolean; aoFechar:
               </button>
             </div>
           )}
+          <button className="botao contorno largo" onClick={abrirLogin}>
+            <KeyRound size={18} /> Sou organizador
+          </button>
         </div>
       )}
       <Confirmar

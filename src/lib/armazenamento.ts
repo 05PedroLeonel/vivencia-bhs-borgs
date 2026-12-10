@@ -88,3 +88,32 @@ export function apagarComeco(comeco: string): void {
     }
   }
 }
+
+/**
+ * Desta aba: sobrevive a recarregar a página, mas não passa para outra aba ou janela. Serve para a pessoa e o
+ * modo: duas janelas do mesmo navegador (ex.: duas janelas anônimas) continuam sendo pessoas diferentes.
+ */
+export function lerAba<T>(chave: string): T | undefined {
+  try {
+    const s = sessionStorage.getItem(`${prefixo}.aba.${chave}`);
+    return s ? (JSON.parse(s) as T) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function gravarAba(chave: string, valor: unknown): void {
+  try {
+    sessionStorage.setItem(`${prefixo}.aba.${chave}`, JSON.stringify(valor));
+  } catch {
+    /* sem armazenamento */
+  }
+}
+
+export function apagarAba(chave: string): void {
+  try {
+    sessionStorage.removeItem(`${prefixo}.aba.${chave}`);
+  } catch {
+    /* sem armazenamento */
+  }
+}

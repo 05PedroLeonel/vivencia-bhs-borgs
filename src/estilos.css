@@ -2672,3 +2672,23 @@ button.chip {
     grid-template-columns: 1fr;
   }
 }
+
+/* "Sou organizador" no topo de todas as páginas, com a foto da pessoa sempre visível: no celular o
+   topo esconde o nome da equipe (ele já aparece no início) e, em tela bem estreita, fica só a chave. */
+@media (max-width: 430px) {
+  .topo .marca-equipe {
+    display: none;
+  }
+  .topo {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .topo-direita {
+    gap: 8px;
+  }
+}
+@media (max-width: 340px) {
+  .botao-sou-org span {
+    display: none;
+  }
+}
