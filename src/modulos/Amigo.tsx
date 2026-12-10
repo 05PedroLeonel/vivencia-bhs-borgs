@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import * as Acoes from "../lib/acoes";
 import { embaralhar, quemTirou, type Amigo as TAmigo, type Membro, type TipoAmigo } from "../lib/vivencia";
 import { Cabecalho, Confirmar, Personagem, primeiroNome, useAvisar, Vazio } from "../ui/comum";
+import { ZerarPagina } from "../ui/zerar";
 import { useAmigo, useEu, useMembros, useMotor, useOrganizador, usePalco, useVersaoDocs } from "../ui/contexto";
 import { confete, tocar, vibrar } from "../ui/efeitos";
 
@@ -18,7 +19,21 @@ export function Amigo({ voltar }: { voltar: () => void }) {
     <div className="pagina">
       <Cabecalho titulo={a.evento ? nomeDo(a) : "Amigo oculto"} sub="Sorteio secreto: cada um vê só quem tirou" voltar={voltar} />
       {org ? <OrganizarAmigo /> : <AmigoMembro />}
+      {org && a.evento && <ZerarAmigo nome={nomeDo(a)} />}
     </div>
+  );
+}
+
+function ZerarAmigo({ nome }: { nome: string }) {
+  const m = useMotor();
+  return (
+    <ZerarPagina
+      rotulo={`Zerar ${nome.toLowerCase()}`}
+      titulo={`Zerar ${nome.toLowerCase()}?`}
+      explica="Apaga este evento: as inscrições, as listas de desejos e o sorteio. Depois dá para criar um novo."
+      feito={`${nome} zerado.`}
+      aoZerar={() => Acoes.zerarAmigo(m)}
+    />
   );
 }
 

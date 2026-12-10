@@ -2692,3 +2692,13 @@ button.chip {
     display: none;
   }
 }
+
+/* "Zerar" no fim das páginas e no menu do organizador */
+.zerar-pagina {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--linha);
+}
+.botao.zerar-botao {
+  color: var(--perigo);
+}

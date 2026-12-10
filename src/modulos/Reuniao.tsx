@@ -37,6 +37,7 @@ import {
   type Vivo,
 } from "../lib/vivencia";
 import { Cabecalho, Confirmar, Personagem, useAvisar, Vazio } from "../ui/comum";
+import { ZerarPagina } from "../ui/zerar";
 import {
   useEu,
   useGabarito,
@@ -115,6 +116,15 @@ function ListaReunioes({ voltar, abrir }: { voltar: () => void; abrir: (r: Rota)
           );
         })}
       </ul>
+      {reunioes.some((r) => estadoVivo(m, r.id) !== "nada") && (
+        <ZerarPagina
+          rotulo="Zerar as reuniões"
+          titulo="Zerar as reuniões?"
+          explica="Encerra o que estiver ao vivo e apaga as respostas, os resultados e o ranking de todas as reuniões. As perguntas continuam."
+          feito="Reuniões zeradas."
+          aoZerar={() => Acoes.zerarReunioes(m)}
+        />
+      )}
     </div>
   );
 }

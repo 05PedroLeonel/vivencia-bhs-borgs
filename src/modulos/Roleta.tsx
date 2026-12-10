@@ -6,6 +6,7 @@ import * as Acoes from "../lib/acoes";
 import { hojeIso, mesmoDia } from "../lib/datas";
 import type { Roleta } from "../lib/vivencia";
 import { Cabecalho, corTexto, useAvisar, Vazio } from "../ui/comum";
+import { ZerarPagina } from "../ui/zerar";
 import { useMotor, useOrganizador, usePalco, useRoleta } from "../ui/contexto";
 import { confete, movimentoReduzido, tocar, vibrar } from "../ui/efeitos";
 
@@ -223,6 +224,15 @@ export function RoletaAlmoco({ voltar }: { voltar: () => void }) {
             </form>
           )}
         </section>
+      )}
+      {org && roleta.giro && (
+        <ZerarPagina
+          rotulo="Zerar a roleta"
+          titulo="Zerar a roleta?"
+          explica="Apaga o resultado do último giro. Os lugares continuam."
+          feito="Roleta zerada."
+          aoZerar={() => Acoes.zerarRoleta(m)}
+        />
       )}
     </div>
   );

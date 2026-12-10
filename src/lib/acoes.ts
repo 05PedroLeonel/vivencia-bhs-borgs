@@ -260,3 +260,43 @@ export function responder(m: Motor, sessao: string, perguntaId: string, r: { o?:
   if (r.n !== undefined) v.n = r.n;
   m.escrever(m.t.priv(m.eu.pid), { [chaveResposta(sessao, perguntaId)]: v });
 }
+
+// ---------------------------------------------------------------------------
+// Zerar (organizador): cada página zera o que é dela; "zerar tudo" faz todas e volta o telão para o início.
+// As pessoas da equipe e o que foi montado (listas, opções, lugares, perguntas) continuam.
+
+/** Seminário: apaga o sorteio (pessoas, temas e datas continuam). */
+export function zerarSeminario(m: Motor): void {
+  m.escrever(m.t.sem, { sorteio: null });
+}
+
+/** Amigo oculto: apaga o evento atual, com as inscrições, as listas de desejos e o sorteio. */
+export function zerarAmigo(m: Motor): void {
+  m.escrever(m.t.amigo, { evento: null, aberto: false, sorteio: null, revelar: null });
+}
+
+/** Confraternização: apaga os votos e o resultado (a pergunta e as opções continuam). */
+export function zerarVotacao(m: Motor): void {
+  m.escrever(m.t.voto, { estado: null, rodada: null, resultado: null });
+}
+
+/** Roleta: apaga o último giro (os lugares continuam). */
+export function zerarRoleta(m: Motor): void {
+  m.escrever(m.t.roleta, { giro: null });
+}
+
+/** Reuniões: encerra o que estiver ao vivo e apaga respostas e ranking de todas (as perguntas continuam). */
+export function zerarReunioes(m: Motor): void {
+  for (const id of m.docsDo("vivo").keys()) {
+    m.escrever(m.t.vivo(id), { sessao: null, estado: null, atual: null, fase: null, ranking: [] });
+  }
+}
+
+export function zerarTudo(m: Motor): void {
+  zerarSeminario(m);
+  zerarAmigo(m);
+  zerarVotacao(m);
+  zerarRoleta(m);
+  zerarReunioes(m);
+  m.escrever(m.t.palco, { agora: null });
+}

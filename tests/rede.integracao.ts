@@ -9,6 +9,7 @@ import { Motor } from "../src/lib/motor.ts";
 import { RELAYS_PADRAO } from "../src/lib/relay.ts";
 import {
   montarAmigo,
+  montarPalco,
   montarGabarito,
   montarMembro,
   montarReuniao,
@@ -174,6 +175,30 @@ try {
   assert.equal(await org2.entrarComoLider("organizadordeteste1"), "ok");
   await esperar("organizador 2 lê o voto da Ana", () => !!org2.doc(org2.t.priv(pa))?.voto);
   await esperar("organizador 2 tem o gabarito", () => montarGabarito(org2.doc(org2.t.gab(REUNIAO))).q1 === 1);
+
+  // Zerar uma página só mexe nela; "zerar tudo" zera todas e volta o telão para o início.
+  Acoes.zerarRoleta(org);
+  await esperar("roleta zerada nos celulares", () => [ana, bia, caio].every((m) => montarRoleta(m.doc(m.t.roleta)).giro === null));
+  assert.ok(montarRoleta(ana.doc(ana.t.roleta)).lugares.length >= 2, "os lugares continuam");
+  assert.equal(montarVotacao(ana.doc(ana.t.voto)).estado, "fechada", "zerar a roleta não mexe na votação");
+  Acoes.zerarVotacao(org);
+  await esperar("votação zerada nos celulares", () =>
+    [ana, bia, caio].every((m) => {
+      const v = montarVotacao(m.doc(m.t.voto));
+      return v.estado === "rascunho" && !v.rodada && !v.resultado && v.opcoes.length > 0;
+    }),
+  );
+  Acoes.mostrarNoTelao(org, "roleta");
+  Acoes.zerarTudo(org);
+  await esperar("tudo zerado nos celulares", () =>
+    [ana, bia, caio].every(
+      (m) =>
+        !montarAmigo(m.doc(m.t.amigo)).evento &&
+        !montarVivo(m.doc(m.t.vivo(REUNIAO))).sessao &&
+        montarPalco(m.doc(m.t.palco)).m === "inicio",
+    ),
+  );
+  assert.ok(montarVivo(ana.doc(ana.t.vivo(REUNIAO))).estado === "espera", "reunião sem sessão: nada ao vivo");
 
   log("TUDO CERTO");
 } finally {

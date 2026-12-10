@@ -2,6 +2,7 @@
 // Organizador vê as mesmas páginas, com os controles de organizar e o telão.
 import {
   CalendarDays,
+  RotateCcw,
   ChevronRight,
   Clapperboard,
   Copy,
@@ -18,6 +19,7 @@ import {
   Users,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import * as Acoes from "../lib/acoes";
 import { dataCurtaIso, hojeIso, mesmoDia } from "../lib/datas";
 import { montarVivo } from "../lib/vivencia";
 import { Amigo } from "../modulos/Amigo";
@@ -190,6 +192,7 @@ function MenuPessoa({
   const eu = useEu();
   const avisar = useAvisar();
   const [sair, setSair] = useState(false);
+  const [zerar, setZerar] = useState(false);
   const codigo = m.codigoRecuperacao();
   return (
     <Folha aberta={aberto} aoFechar={aoFechar} titulo={org ? "Organizador" : "Meu perfil"}>
@@ -208,6 +211,9 @@ function MenuPessoa({
             }}
           >
             <Users size={18} /> Equipe e convite
+          </button>
+          <button className="botao fantasma largo zerar-botao" onClick={() => setZerar(true)}>
+            <RotateCcw size={18} /> Zerar tudo
           </button>
           <button className="botao fantasma largo" onClick={() => setSair(true)}>
             <LogOut size={18} /> Sair do modo organizador
@@ -243,6 +249,27 @@ function MenuPessoa({
           </button>
         </div>
       )}
+      <Confirmar
+        aberto={zerar}
+        titulo="Zerar tudo?"
+        texto={
+          <p>
+            Apaga o sorteio do seminário, o amigo oculto, os votos da confraternização, o giro da roleta e as respostas
+            das reuniões, e volta o telão para o início. As pessoas e o que foi montado (listas, opções, lugares e
+            perguntas) continuam. Para zerar só uma parte, use o botão no fim de cada página.
+          </p>
+        }
+        confirmar="Zerar tudo"
+        perigo
+        digitar="ZERAR"
+        aoConfirmar={() => {
+          setZerar(false);
+          aoFechar();
+          Acoes.zerarTudo(m);
+          avisar({ texto: "Tudo zerado.", tipo: "ok" });
+        }}
+        aoCancelar={() => setZerar(false)}
+      />
       <Confirmar
         aberto={sair}
         titulo="Sair do modo organizador?"

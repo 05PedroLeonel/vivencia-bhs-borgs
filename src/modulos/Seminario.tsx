@@ -6,6 +6,7 @@ import * as Acoes from "../lib/acoes";
 import { dataCurtaIso, dataDeIso, dataLongaIso, hojeIso } from "../lib/datas";
 import { embaralhar, proximasSextas, type ItemSeminario, type ModoTema } from "../lib/vivencia";
 import { Cabecalho, Confirmar, estilo, useAvisar, Vazio } from "../ui/comum";
+import { ZerarPagina } from "../ui/zerar";
 import { useEu, useMembros, useMotor, useOrganizador, usePalco, useSeminario } from "../ui/contexto";
 import { movimentoReduzido, tocar } from "../ui/efeitos";
 
@@ -47,7 +48,21 @@ export function Seminario({ voltar }: { voltar: () => void }) {
       ) : (
         <Vazio titulo="O sorteio ainda não foi feito" texto="Quando quem organiza sortear, a agenda aparece aqui." />
       )}
+      {org && sem.sorteio && <ZerarSeminario />}
     </div>
+  );
+}
+
+function ZerarSeminario() {
+  const m = useMotor();
+  return (
+    <ZerarPagina
+      rotulo="Zerar o seminário"
+      titulo="Zerar o seminário?"
+      explica="Apaga o sorteio (quem apresenta em cada data). As pessoas, os temas e as datas continuam."
+      feito="Seminário zerado."
+      aoZerar={() => Acoes.zerarSeminario(m)}
+    />
   );
 }
 

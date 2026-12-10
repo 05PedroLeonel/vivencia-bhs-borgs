@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import * as Acoes from "../lib/acoes";
 import { contarVotos, vencedores, votoDe, type OpcaoVoto, type Votacao } from "../lib/vivencia";
 import { Cabecalho, Confirmar, estilo, primeiroNome, useAvisar, Vazio } from "../ui/comum";
+import { ZerarPagina } from "../ui/zerar";
 import { useEu, useMembros, useMotor, useOrganizador, usePalco, useVersaoDocs, useVotacao } from "../ui/contexto";
 import { confete, tocar, vibrar } from "../ui/efeitos";
 
@@ -15,7 +16,21 @@ export function Confraternizacao({ voltar }: { voltar: () => void }) {
     <div className="pagina">
       <Cabecalho titulo="Confraternização" sub={v.pergunta} voltar={voltar} />
       {org ? <OrganizarVotacao /> : <VotarMembro />}
+      {org && (v.rodada || v.resultado) && <ZerarVotacao />}
     </div>
+  );
+}
+
+function ZerarVotacao() {
+  const m = useMotor();
+  return (
+    <ZerarPagina
+      rotulo="Zerar a votação"
+      titulo="Zerar a votação?"
+      explica="Apaga os votos e o resultado. A pergunta e as opções continuam."
+      feito="Votação zerada."
+      aoZerar={() => Acoes.zerarVotacao(m)}
+    />
   );
 }
 
