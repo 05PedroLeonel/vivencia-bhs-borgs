@@ -31,6 +31,7 @@ import {
   idImagemCategoria,
   lugarDe,
   guardarMaisVotados,
+  quemVotou,
   maisVotados,
   maxEscolhas,
   votacaoUnica,
@@ -219,6 +220,20 @@ test("resultado com muita gente: vencedores sempre; empatados entram ou ficam de
   assert.deepEqual(guardarMaisVotados(c({ a: 2, b: 2, c: 1 }), ["a", "b"]), ["a", "b", "c"]);
   const dez = Object.fromEntries("abcdefghij".split("").map((x) => [x, 1]));
   assert.equal(guardarMaisVotados(c(dez), Object.keys(dez)).length, 10, "todos empatados em 1º: todos ficam");
+});
+
+test("quem votou: só quem tem voto válido na rodada (para o aviso de recebido)", () => {
+  const voto = (rodada: string, ids: unknown) => ({ [`v:${rodada}`]: [1, "x", { ids }] }) as never;
+  const privs: Array<[string, never]> = [
+    ["ana", voto("r1", ["bia"])],
+    ["bia", voto("r1", [])],
+    ["caio", voto("r0", ["ana"])],
+    ["davi", voto("r1", ["davi"])],
+    ["eva", voto("r1", ["ze"])],
+  ];
+  const validos = new Set(["ana", "bia", "caio", "davi"]);
+  assert.deepEqual(quemVotou("r1", privs, validos, false), ["ana"], "vazio, outra rodada, em si mesmo e fora da lista não contam");
+  assert.deepEqual(quemVotou("r1", privs, validos, true), ["ana", "davi"], "com voto em si mesmo liberado");
 });
 
 test("apuração: vencedor, empate e ninguém votou", () => {

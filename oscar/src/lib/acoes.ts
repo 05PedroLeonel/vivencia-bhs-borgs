@@ -16,6 +16,7 @@ import {
   LIMITES,
   maisVotados,
   maxEscolhas,
+  quemVotou,
   pendentes,
   pessoasExtras,
   proximaCategoria,
@@ -256,6 +257,25 @@ export function votantesAgora(m: Motor): number {
   return contagem(m, e.rodada, validos, maxEscolhas(e)).votantes;
 }
 
+/**
+ * O aparelho que conduz a rodada avisa a cada pessoa que o voto dela chegou: escreve "ok:<rodada>" no canal
+ * só dela com os organizadores. O celular mostra "Voto recebido" quando esse aviso chega.
+ */
+export function confirmarRecebidos(m: Motor): number {
+  const e = estadoAtual(m);
+  if (!rodadaAberta(e) || !e.rodada || e.por !== m.dispositivo) return 0;
+  const validos = e.fase === "votacao" ? new Set(e.indicados) : idsParticipantes(m);
+  const privs: Array<[string, Doc | undefined]> = m.perfis().map((p) => [p.pid, m.docsDoMembro(p.pid).priv]);
+  const chave = `ok:${e.rodada}`;
+  let n = 0;
+  for (const pid of quemVotou(e.rodada, privs, validos, lerAjustes(m.doc(m.t.cont)).votoProprio)) {
+    if (valor(m.docsDoMembro(pid).lider, chave) === true) continue;
+    m.escrever(m.t.lider(pid), { [chave]: true });
+    n++;
+  }
+  return n;
+}
+
 export function publicarVotantes(m: Motor): void {
   const e = estadoAtual(m);
   if (!rodadaAberta(e) || !e.rodada) return;
@@ -433,8 +453,8 @@ export function meuVoto(m: Motor): string[] {
 }
 
 /**
- * Indica ou vota (dá para trocar até o organizador fechar a rodada). Não confere o relógio deste celular:
- * quem decide o fim é o aparelho do organizador, que conta os votos ao fechar.
+ * Envia a indicação ou o voto (a tela só chama depois que a pessoa confirma). Não confere o relógio deste
+ * celular: quem decide o fim é o aparelho do organizador, que conta os votos ao fechar.
  */
 export function votar(m: Motor, ids: string[]): boolean {
   const pid = meuPid(m);
@@ -444,6 +464,19 @@ export function votar(m: Motor, ids: string[]): boolean {
   const limpos = [...new Set(ids)].filter((id) => validos.has(id)).slice(0, maxEscolhas(e));
   m.escrever(m.t.priv(pid), { [`v:${e.rodada}`]: { ids: limpos } });
   return true;
+}
+
+/** O organizador já avisou que recebeu o meu voto desta rodada? */
+export function votoRecebido(m: Motor): boolean {
+  const e = estadoAtual(m);
+  if (!m.eu || !e.rodada) return false;
+  return valor(m.docsDoMembro(m.eu.pid).lider, `ok:${e.rodada}`) === true;
+}
+
+/** Manda de novo o voto já enviado (quando o aviso de recebido demora). */
+export function reenviarVoto(m: Motor): void {
+  const ids = meuVoto(m);
+  if (ids.length) votar(m, ids);
 }
 
 /** Meu último voto (de qualquer rodada): para mostrar "você votou em…" depois que a rodada fecha. */

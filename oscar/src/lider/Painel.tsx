@@ -38,7 +38,10 @@ function useConduzirRodada() {
 
   useEffect(() => {
     if (!meu) return;
-    const t = setTimeout(() => Acoes.publicarVotantes(m), 600);
+    const t = setTimeout(() => {
+      Acoes.publicarVotantes(m);
+      Acoes.confirmarRecebidos(m);
+    }, 600);
     return () => clearTimeout(t);
   }, [m, v, meu]);
 
@@ -53,7 +56,8 @@ function useConduzirRodada() {
 
   useEffect(() => {
     if (!aberta || !e.fim || !rodada) return;
-    const limite = e.fim + (meu ? 1500 : 8000);
+    // Folga depois do fim: quem confirmou no último segundo ainda chega.
+    const limite = e.fim + (meu ? 2500 : 8000);
     const t = setInterval(() => {
       if (Date.now() < limite) return;
       clearInterval(t);

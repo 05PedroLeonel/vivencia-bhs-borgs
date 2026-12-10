@@ -101,6 +101,12 @@ try {
   assert.ok(Acoes.votar(bia, [Cc, extra, A, B])); // o quarto nome e o próprio nome são ignorados
   assert.ok(Acoes.votar(caio, [B]));
   await esperar("líder recebe as três indicações", () => Acoes.votantesAgora(lider) === 3);
+  // Aviso de recebido: o aparelho que conduz a rodada responde a cada um, no canal só dele.
+  assert.equal(Acoes.votoRecebido(ana), false, "antes do aviso do organizador");
+  assert.equal(Acoes.confirmarRecebidos(lider), 3, "o organizador avisa os três");
+  await esperar("os três celulares veem 'voto recebido'", () => [ana, bia, caio].every((m) => Acoes.votoRecebido(m)));
+  assert.equal(Acoes.confirmarRecebidos(lider), 0, "não avisa de novo");
+  assert.equal(Acoes.confirmarRecebidos(ana), 0, "participante não avisa ninguém");
   Acoes.publicarVotantes(lider);
   await esperar(
     "telão mostra 3 votantes (só o número)",

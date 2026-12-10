@@ -1,6 +1,7 @@
-// Votação no celular: quantos nomes a rodada deixar (a final é sempre 1). Cada toque já salva; dá para
-// trocar até o organizador fechar a rodada. Usada pelo participante e pelo organizador que também concorre.
-import { Check, LoaderCircle, Search } from "lucide-react";
+// Votação no celular: a pessoa escolhe, toca em "Enviar" e confirma. Antes de enviar, nada é gravado (tocar
+// duas vezes não apaga nada); depois de enviado, o voto não muda e o celular mostra "Voto recebido" quando o
+// aparelho do organizador avisa que chegou. Usada pelo participante e pelo organizador que também concorre.
+import { Check, CheckCheck, LoaderCircle, Search, Send } from "lucide-react";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Participante } from "../lib/visao";
 import * as Acoes from "../lib/acoes";
@@ -12,6 +13,10 @@ import { tocar, vibrar } from "./efeitos";
 import { ImagemCategoria } from "./imagemCategoria";
 
 const semAcento = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+/** Sem o aviso de recebido, o celular manda o voto de novo a cada tantos segundos (algumas vezes). */
+const REENVIO_MS = 6000;
+const REENVIOS = 4;
 
 export function Votacao({ compacta }: { compacta?: boolean }) {
   const m = useMotor();
@@ -28,64 +33,57 @@ export function Votacao({ compacta }: { compacta?: boolean }) {
   const restante = useRestante(e.fim, duracao);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const opcoes = useMemo(() => Acoes.opcoesDeVoto(m), [m, v, e.rodada]);
-  const [escolha, setEscolha] = useState<string[]>(() => Acoes.meuVoto(m));
-  const [estado, setEstado] = useState<"salvo" | "salvando" | "nada">(() =>
-    Acoes.meuVoto(m).length ? "salvo" : "nada",
-  );
+  // O que já foi enviado nesta rodada (continua valendo se a página recarregar).
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const enviado = useMemo(() => Acoes.meuVoto(m), [m, v, e.rodada]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const recebido = useMemo(() => Acoes.votoRecebido(m), [m, v, e.rodada]);
+  const [escolha, setEscolha] = useState<string[]>([]);
+  const [confirmando, setConfirmando] = useState(false);
+  const [demorando, setDemorando] = useState(false);
   const [busca, setBusca] = useState("");
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const rodada = useRef(e.rodada);
 
-  // Rodada nova: começa do zero (ou do voto já salvo, se a página recarregou).
+  // Rodada nova: começa do zero.
   useEffect(() => {
     if (rodada.current === e.rodada) return;
     rodada.current = e.rodada;
-    const salvo = Acoes.meuVoto(m);
-    setEscolha(salvo);
-    setEstado(salvo.length ? "salvo" : "nada");
+    setEscolha([]);
+    setConfirmando(false);
+    setDemorando(false);
     setBusca("");
-  }, [m, e.rodada]);
+  }, [e.rodada]);
 
-  // O voto salvo chegou depois (página recarregada): mostra ele.
+  const jaEnviou = enviado.length > 0;
+  const tempoAcabou = restante === 0;
+
+  // Enviado e ainda sem o aviso de recebido: manda de novo algumas vezes.
+  const chaveEnvio = jaEnviou && !recebido ? `${e.rodada}|${enviado.join(",")}` : "";
   useEffect(() => {
-    if (timer.current || escolha.length) return;
-    const salvo = Acoes.meuVoto(m);
-    if (salvo.length) {
-      setEscolha(salvo);
-      setEstado("salvo");
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [m, v]);
-
-  useEffect(
-    () => () => {
-      if (timer.current) clearTimeout(timer.current);
-    },
-    [],
-  );
-
-  const salvar = (ids: string[]) => {
-    setEscolha(ids);
-    setEstado("salvando");
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => {
-      timer.current = null;
-      const ok = Acoes.votar(m, ids);
-      setEstado(ok ? (ids.length ? "salvo" : "nada") : "nada");
-      if (!ok) avisar({ texto: "Esta rodada já fechou.", tipo: "erro" });
-    }, 250);
-  };
+    setDemorando(false);
+    if (!chaveEnvio) return;
+    let vezes = 0;
+    const t = setInterval(() => {
+      vezes++;
+      setDemorando(true);
+      if (vezes <= REENVIOS) Acoes.reenviarVoto(m);
+      else clearInterval(t);
+    }, REENVIO_MS);
+    return () => clearInterval(t);
+  }, [m, chaveEnvio]);
 
   const tocarEm = (id: string) => {
+    if (jaEnviou || tempoAcabou) return;
     vibrar(12);
-    if (escolha.includes(id)) {
+    setConfirmando(false);
+    if (max === 1) {
       tocar("toque");
-      salvar(escolha.filter((x) => x !== id));
+      setEscolha([id]);
       return;
     }
-    if (max === 1) {
-      tocar("ok");
-      salvar([id]);
+    if (escolha.includes(id)) {
+      tocar("toque");
+      setEscolha(escolha.filter((x) => x !== id));
       return;
     }
     if (escolha.length >= max) {
@@ -93,8 +91,18 @@ export function Votacao({ compacta }: { compacta?: boolean }) {
       avisar({ texto: `Você já escolheu ${max}. Toque em alguém escolhido para tirar.`, tipo: "info", duracao: 2600 });
       return;
     }
+    tocar("toque");
+    setEscolha([...escolha, id]);
+  };
+
+  const confirmar = () => {
+    setConfirmando(false);
+    if (!Acoes.votar(m, escolha)) {
+      avisar({ texto: "Esta rodada já fechou.", tipo: "erro" });
+      return;
+    }
     tocar("ok");
-    salvar([...escolha, id]);
+    vibrar(30);
   };
 
   // A grade não precisa redesenhar a cada segundo do relógio: cada pessoa só muda quando é escolhida.
@@ -111,11 +119,16 @@ export function Votacao({ compacta }: { compacta?: boolean }) {
     return q ? lista.filter((x) => semAcento(x.p!.nome).includes(q)) : lista;
   }, [opcoes, mapa, busca]);
 
-  const escolhidos = escolha.map((id) => mapa.get(id)?.nome).filter(Boolean) as string[];
-  const tempoAcabou = restante === 0;
+  const marcados = jaEnviou ? enviado : escolha;
+  const nomes = (ids: string[]) =>
+    (ids.map((id) => mapa.get(id)?.nome).filter(Boolean) as string[]).join(", ") || "—";
+  const travado = jaEnviou || tempoAcabou;
 
   return (
-    <section className={`votacao ${compacta ? "compacta" : ""}`} aria-label={indicacao ? "Indicação" : "Votação"}>
+    <section
+      className={`votacao ${compacta ? "compacta" : ""} ${jaEnviou ? "enviada" : ""}`}
+      aria-label={indicacao ? "Indicação" : "Votação"}
+    >
       <header className="votacao-topo">
         {cat?.img ? <ImagemCategoria id={cat.id} className="votacao-imagem" /> : null}
         <div>
@@ -136,7 +149,7 @@ export function Votacao({ compacta }: { compacta?: boolean }) {
         <AnelTempo restante={restante} duracao={duracao} tamanho={compacta ? 56 : 68} />
       </header>
 
-      {opcoes.length > 12 && (
+      {opcoes.length > 12 && !jaEnviou && (
         <label className="votacao-busca">
           <Search size={18} aria-hidden="true" />
           <input
@@ -162,7 +175,8 @@ export function Votacao({ compacta }: { compacta?: boolean }) {
               key={id}
               id={id}
               p={p!}
-              sel={escolha.includes(id)}
+              sel={marcados.includes(id)}
+              travado={travado}
               tamanho={opcoes.length <= 4 ? 112 : 84}
               aoTocar={aoTocar}
             />
@@ -173,22 +187,59 @@ export function Votacao({ compacta }: { compacta?: boolean }) {
 
       {opcoes.length > 0 && (
         <footer className="votacao-rodape" aria-live="polite">
-          {estado === "salvando" ? (
-            <span>
-              <LoaderCircle className="girar" size={16} /> Salvando…
-            </span>
-          ) : escolhidos.length ? (
-            <span>
-              <Check size={16} /> {indicacao ? "Suas indicações" : "Seu voto"}: <strong>{escolhidos.join(", ")}</strong>
-            </span>
+          {jaEnviou ? (
+            <>
+              <span className={recebido ? "voto-recebido" : ""}>
+                {recebido ? <CheckCheck size={18} /> : <LoaderCircle className="girar" size={16} />}
+                {recebido ? (indicacao ? "Indicação recebida" : "Voto recebido") : "Enviando"}:{" "}
+                <strong>{nomes(enviado)}</strong>
+              </span>
+              <small>
+                {recebido
+                  ? "Pronto! O resultado aparece quando o telão revelar."
+                  : demorando
+                    ? "Ainda não chegou ao organizador. Confira a internet: o celular está mandando de novo."
+                    : "Esperando o organizador confirmar que recebeu."}
+              </small>
+            </>
+          ) : tempoAcabou ? (
+            <span>{escolha.length ? "O tempo acabou antes de você enviar." : "O tempo acabou."}</span>
+          ) : confirmando ? (
+            <div className="votacao-confirmar">
+              <p>
+                {indicacao ? "Confirmar a indicação de" : "Confirmar o voto em"} <strong>{nomes(escolha)}</strong>?
+                Depois de enviar, não dá para trocar.
+              </p>
+              <div className="votacao-botoes">
+                <button className="botao fantasma" onClick={() => setConfirmando(false)}>
+                  Voltar
+                </button>
+                <button className="botao primario" onClick={confirmar}>
+                  <Check size={18} /> Confirmar
+                </button>
+              </div>
+            </div>
+          ) : escolha.length ? (
+            <>
+              <span>
+                {indicacao ? "Sua escolha" : "Seu voto"}: <strong>{nomes(escolha)}</strong>
+              </span>
+              <button className="botao primario largo" onClick={() => setConfirmando(true)}>
+                <Send size={18} /> {indicacao ? "Enviar indicação" : "Enviar voto"}
+              </button>
+            </>
           ) : (
-            <span>{indicacao ? "Toque nas pessoas que você quer indicar." : "Toque em quem você quer que ganhe."}</span>
+            <>
+              <span>
+                {indicacao
+                  ? max === 1
+                    ? "Toque em quem você quer indicar."
+                    : `Toque em até ${max} pessoas para indicar.`
+                  : "Toque em quem você quer que ganhe."}
+              </span>
+              <small>Depois toque em Enviar e confirme. O voto é secreto.</small>
+            </>
           )}
-          <small>
-            {tempoAcabou
-              ? "O tempo acabou: a rodada já vai fechar."
-              : "Dá para trocar até o tempo acabar. O voto é secreto."}
-          </small>
         </footer>
       )}
     </section>
@@ -200,18 +251,25 @@ const ItemVoto = memo(function ItemVoto({
   id,
   p,
   sel,
+  travado,
   tamanho,
   aoTocar,
 }: {
   id: string;
   p: Participante;
   sel: boolean;
+  travado: boolean;
   tamanho: number;
   aoTocar: (id: string) => void;
 }) {
   return (
     <li>
-      <button className={`voto ${sel ? "escolhido" : ""}`} aria-pressed={sel} onClick={() => aoTocar(id)}>
+      <button
+        className={`voto ${sel ? "escolhido" : ""}`}
+        aria-pressed={sel}
+        disabled={travado}
+        onClick={() => aoTocar(id)}
+      >
         <Retrato p={p} tamanho={tamanho} selecionado={sel} />
         <span className="voto-nome">{p.nome}</span>
         {sel && (

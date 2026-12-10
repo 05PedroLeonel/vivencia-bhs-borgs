@@ -287,6 +287,22 @@ export function contar(
   return { votos, votantes };
 }
 
+/** Quem já tem voto válido na rodada (para o organizador avisar a cada um que o voto chegou). */
+export function quemVotou(
+  rodada: string,
+  privs: Iterable<[string, Doc | undefined]>,
+  validos: ReadonlySet<string>,
+  votoProprio: boolean,
+): string[] {
+  const out: string[] = [];
+  for (const [pid, doc] of privs) {
+    const v = valor<{ ids?: unknown }>(doc, `v:${rodada}`);
+    if (!v || !Array.isArray(v.ids)) continue;
+    if (v.ids.some((id) => typeof id === "string" && validos.has(id) && (votoProprio || id !== pid))) out.push(pid);
+  }
+  return out;
+}
+
 /** Grupos de quem recebeu voto, do mais votado para o menos; quem empatou fica no mesmo grupo. */
 function gruposComVoto(c: Contagem): string[][] {
   const ids = [...c.votos.keys()].filter((id) => (c.votos.get(id) ?? 0) > 0).sort();

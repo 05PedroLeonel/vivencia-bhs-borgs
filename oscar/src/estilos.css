@@ -1362,6 +1362,35 @@ input[type="search"]::-webkit-search-cancel-button {
   color: var(--aco);
   font-size: 13px;
 }
+/* enviar e confirmar o voto */
+.votacao-rodape .botao.largo {
+  margin-top: 6px;
+}
+.votacao-confirmar {
+  display: grid;
+  gap: 10px;
+}
+.votacao-confirmar p {
+  margin: 0;
+  line-height: 1.4;
+}
+.votacao-botoes {
+  display: flex;
+  gap: 10px;
+}
+.votacao-botoes .botao {
+  flex: 1;
+}
+.voto-recebido {
+  color: var(--verde);
+  font-weight: 600;
+}
+.grade-votos .voto:disabled {
+  cursor: default;
+}
+.votacao.enviada .voto:not(.escolhido) {
+  opacity: 0.4;
+}
 .votacao.compacta {
   padding-top: 0;
 }

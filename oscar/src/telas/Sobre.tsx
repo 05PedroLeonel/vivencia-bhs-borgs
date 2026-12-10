@@ -13,7 +13,10 @@ export function Sobre({ aberto, aoFechar }: { aberto: boolean; aoFechar: () => v
             Os organizadores mostram uma categoria por vez. Dependendo da categoria, a votação já decide ou primeiro o
             pessoal indica e os mais indicados vão para a votação final.
           </li>
-          <li>A votação abre no seu celular por alguns segundos. Dá para trocar o voto até o tempo acabar.</li>
+          <li>
+            A votação abre no seu celular por alguns segundos: você escolhe, toca em Enviar e confirma. O celular avisa
+            quando o voto chegou.
+          </li>
           <li>
             Quando o organizador libera, o telão abre o envelope e mostra quem ganhou. Quem ganha pode baixar o card do
             prêmio.
